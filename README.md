@@ -77,4 +77,8 @@ Use Node.js 24. From the repository root, run `npm ci` and `npm run dev`. Open t
 
 ## License and artwork
 
-The code is [MIT licensed](LICENSE). The [static portraits](demo/art/README.md) were generated with OpenAI’s image tools for the demo. They are separate from the code license and excluded from the installable package.
+The code is [MIT licensed](LICENSE).
+
+The live demo streams existing MP4 dance clips and MP3 music loops from [skluck/celery-man](https://github.com/skluck/celery-man), a project based on [Alex Meub’s CINCO desktop](https://celeryman.alexmeub.com/). The files belong to their respective owners and are outside the package and its code license. The player needs access to `raw.githubusercontent.com`.
+
+Select the speaker to enable the active sequence’s music. Pause, collapse or close the preview to stop playback. The demo respects the browser’s reduced motion preference by starting paused.

@@ -98,9 +98,9 @@ function Guide({page}: {page: string}) {
   return <>
     <h2>Good morning, Paul.</h2>
     <p>This unofficial fan project takes its cues from <a href="https://www.youtube.com/watch?v=a8K6QUPmv8Q">Tim and Eric’s Celery Man sketch</a> and the live component showcase in <a href="https://www.ff.bio/ui/evangelion">Evangelion UI</a>.</p>
-    <p>Try <code>tayne</code>, <code>oyster</code> or <code>4d3d3d3</code> in Paul’s terminal. Type <code>help</code> for the full command list. Sound effects are synthesized in your browser and start muted.</p>
+    <p>Try <code>tayne</code>, <code>oyster</code> or <code>4d3d3d3</code> in Paul’s terminal. Type <code>help</code> for the full command list. Click the speaker for music. Pause stops both the dance and its soundtrack.</p>
     <h2>Credits</h2>
-    <p>Code by <a href={repo}>Tim Hwang</a>, released under the MIT license. The static portraits are AI-generated illustrations made for this demo. The photos are separate from the package. This project has no affiliation with the show or its cast.</p>
+    <p>Code by <a href={repo}>Tim Hwang</a>, released under the MIT license. Dance clips and music stream from <a href="https://github.com/skluck/celery-man">skluck’s Celery Man</a>, based on <a href="https://celeryman.alexmeub.com/">Alex Meub’s CINCO desktop</a>. The media belongs to its respective owners and is excluded from the package. This project has no affiliation with the show or its cast.</p>
     <p>Demo fonts include <a href="./Jersey10-LICENSE.txt">Jersey 10</a> and <a href="./VT323-LICENSE.txt">VT323</a>.</p>
   </>
 }

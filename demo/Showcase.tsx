@@ -1,18 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Button, Checkbox, IdentityScan, MediaFrame, PixelIcon, Progress, SequenceList, Slider, StatusBar, Terminal, Window } from '../src'
-import celery from './art/celery-man.jpg'
-import oyster from './art/oyster.jpg'
-import tayne from './art/tayne.jpg'
+import { identities, SequencePlayer } from './SequencePlayer'
 
-const identities = [
-  { value: 'celery', label: 'Celery Man', icon: 'celery', image: celery, alt: 'A shiny silver suit against hot pink' },
-  { value: 'oyster', label: 'Oyster', icon: 'oyster', image: oyster, alt: 'A red flame beanie and a studded choker' },
-  { value: 'tayne', label: 'Tayne', icon: 'hat', note: 'BETA', image: tayne, alt: 'A black hat, sunglasses and a baroque gold shirt' }
-] as const
 const welcome = ['Good morning, Paul.', 'Celery Man loaded.']
-const pad = (n: number) => String(n).padStart(2, '0')
 
-export function Showcase({scanlines, setScanlines}: {scanlines: boolean; setScanlines: (on: boolean) => void}) {
+export function Showcase({scanlines, setScanlines, sound, setSound}: {
+  scanlines: boolean; setScanlines: (on: boolean) => void
+  sound: boolean; setSound: (on: boolean) => void
+}) {
   const [index, setIndex] = useState(0)
   const [triple, setTriple] = useState(false)
   const [contrast, setContrast] = useState(100)
@@ -65,8 +60,8 @@ export function Showcase({scanlines, setScanlines}: {scanlines: boolean; setScan
     else if (q.includes('4d3d3d3')) engage(!triple)
     else if (q === 'reset') reset()
     else if (q === 'generate') generate()
-    else if (q === 'help') log('celery, oyster, tayne, 4d3d3d3, generate, reset, clear')
-    else if (q.includes('hat wobble')) log('Hat wobble requires a moving picture, Paul.')
+    else if (q === 'help') log('celery, oyster, tayne, hat wobble, 4d3d3d3, generate, reset, clear')
+    else if (q.includes('hat wobble')) {setTriple(false); loadSequence(2)}
     else log('Try typing “help”, Paul.')
   }
   return <section aria-label="Interactive CINCO desktop" className="showcase">
@@ -86,24 +81,9 @@ export function Showcase({scanlines, setScanlines}: {scanlines: boolean; setScan
       </Window>
     </div>
     <div className="monitor">
-      {visible ? <Window key={identity.value} active title={identity.label} icon="film" className="preview-window" collapsible
-        onClose={() => {setVisible(false); log('Sequence closed.')}}>
-        <MediaFrame className={'picture' + (triple ? ' triple' : '')} scanlines={scanlines}>
-          {Array.from({length: triple ? 3 : 1}, (_, n) =>
-            <img key={n} style={{filter: 'contrast(' + contrast + '%)'}} src={identity.image}
-              alt={n === 0 ? identity.label + '. ' + identity.alt : ''} />)}
-        </MediaFrame>
-        <div className="transport">
-          <Button aria-label="Previous sequence" title="Previous sequence" onClick={() => loadSequence((index + 2) % 3)}>
-            <span className="prev" aria-hidden/>
-          </Button>
-          <Button aria-label="Next sequence" title="Next sequence" onClick={() => loadSequence((index + 1) % 3)}>
-            <span className="next" aria-hidden/>
-          </Button>
-          <StatusBar>Sequence {pad(index + 1)} / 03</StatusBar>
-          <Button aria-pressed={triple} title="Toggle triple view" onClick={() => engage(!triple)}>4d3d3d3</Button>
-        </div>
-      </Window> : <Button onClick={() => loadSequence(index)}>
+      {visible ? <SequencePlayer index={index} scanlines={scanlines} sound={sound} setSound={setSound}
+        triple={triple} contrast={contrast} onTriple={() => engage(!triple)} onChange={loadSequence}
+        onClose={() => {setVisible(false); log('Sequence closed.')}} /> : <Button onClick={() => loadSequence(index)}>
         <PixelIcon name="film" size={24} />Reopen {identity.label}</Button>}
     </div>
     <div className="side right-stack">

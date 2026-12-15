@@ -71,8 +71,8 @@ function Header({page, search, sound, toggleSound, theme, setTheme}: {
           </button>)}
         </div>}
       </div>
-      <button className="sound" title={sound ? 'Mute sounds' : 'Enable sounds'} onClick={() => {close(); toggleSound()}}
-        aria-pressed={sound} aria-label="Sound effects"><PixelIcon name={sound ? 'speaker' : 'muted'} size={23}/></button>
+      <button className="sound" title={sound ? 'Mute music and sounds' : 'Enable music and sounds'} onClick={() => {close(); toggleSound()}}
+        aria-pressed={sound} aria-label="Music and sound effects"><PixelIcon name={sound ? 'speaker' : 'muted'} size={23}/></button>
       <a className="github" href={repo} aria-label="GitHub repository">
         <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
           <path d="M12 .5A11.75 11.75 0 0 0 8.28 23.4c.59.11.8-.25.8-.56v-2.18c-3.27.71-3.96-1.39-3.96-1.39-.53-1.36-1.3-1.72-1.3-1.72-1.07-.73.08-.72.08-.72 1.18.08 1.81 1.21 1.81 1.21 1.05 1.8 2.75 1.28 3.42.98.11-.76.41-1.28.75-1.58-2.61-.3-5.35-1.3-5.35-5.81 0-1.29.46-2.34 1.21-3.16-.12-.3-.52-1.5.12-3.11 0 0 .99-.32 3.23 1.2a11.2 11.2 0 0 1 5.88 0c2.24-1.52 3.23-1.2 3.23-1.2.64 1.61.24 2.81.12 3.11.75.82 1.2 1.87 1.2 3.16 0 4.52-2.74 5.51-5.36 5.8.43.37.8 1.09.8 2.2v3.21c0 .31.21.68.81.56A11.75 11.75 0 0 0 12 .5Z"/>
@@ -145,13 +145,13 @@ function App() {
     document.title = page === 'Overview' ? 'Celery Man UI — React components' : page + ' — Celery Man UI'
   }, [page])
   return <Desktop theme={theme} scanlines={scanlines} className="app" onClickCapture={event => {
-    if (sound && (event.target as HTMLElement).closest('button:not(.sound),a,input')) beep()
+    if (sound && page !== 'Overview' && (event.target as HTMLElement).closest('button:not(.sound),a,input')) beep()
   }}>
     <Header page={page} search={() => setSearch(true)} theme={theme} setTheme={setTheme}
-      sound={sound} toggleSound={() => { if (!sound) beep(); setSound(!sound) }} />
+      sound={sound} toggleSound={() => { if (!sound && page !== 'Overview') beep(); setSound(!sound) }} />
     {page === 'Overview' ? <main className="home">
       <Hero/>
-      <Showcase scanlines={scanlines} setScanlines={setScanlines}/>
+      <Showcase sound={sound} setSound={setSound} scanlines={scanlines} setScanlines={setScanlines}/>
       <Library/>
     </main> : <Docs page={page} key={page}/>}
     <footer><span>Celery Man UI v0.1.0</span><a href="#about">About</a>

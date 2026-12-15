@@ -119,14 +119,26 @@ a:hover { text-decoration-thickness: 2px }
 .side { display: grid; gap: var(--gap); min-width: 0; grid-template-columns: 100%; grid-template-rows: auto auto; align-self: stretch }
 .preview-window:not([data-collapsed]) { height: 100% }
 .preview-window .cm-body { padding: 9px 8px 6px; gap: 9px }
-.picture { display: flex; flex: 1; aspect-ratio: 1.5; min-height: 0 }
-.picture > img { flex: 1; min-width: 0; object-fit: cover; object-position: center 8%; height: 100%; max-height: 100%; min-height: 0 }
-.picture.triple img { width: 33.33% }
-.picture img + img { border-left: 2px solid var(--cm-ink) }
+.sequence-screen {
+  position: relative;
+  flex: 1;
+  aspect-ratio: 1.5;
+  min-height: 0;
+}
+.picture, .clip-error { position: absolute; inset: 0 }
+.picture { display: grid; grid-template-columns: 60% 40%; background: #eee }
+.picture.triple { grid-template-columns: repeat(3, minmax(0,1fr)) }
+.picture > video { min-width: 0; min-height: 0; height: 100%; object-fit: cover; background: #ededed }
+.picture video + video { border-left: 2px solid var(--cm-ink) }
+.picture:not(.oyster) video:last-child, .picture.triple:not(.oyster) video { object-fit: contain }
+.clip-error { display: grid; align-content: center; justify-items: center; gap: 10px; background: white; border: 1px solid }
+.music-error { font-size: 14px; text-align: center }
+.transport .play { border: solid transparent; border-width: 7px 0 7px 12px; border-left-color: currentColor }
+.transport .pause { width: 12px; height: 13px; border-inline: 4px solid currentColor }
 .app[data-theme=mono] .picture { filter: grayscale(1) }
-.transport { display: flex; gap: 6px }
+.transport { display: flex; gap: 5px; container-type: inline-size }
 .transport .cm-btn { min-width: 38px; min-height: 31px; padding: 3px 9px; font-weight: 600 }
-.transport .cm-status { flex: 1; justify-content: center; font-size: 15px }
+.transport .cm-status { flex: 1; justify-content: center; font-size: 15px; gap: 4px; white-space: nowrap }
 .next, .prev { display: flex; align-items: center; height: 12px; border-right: 3px solid }
 .next::before,.prev::before { content: ''; border: solid transparent; border-width: 6px 0 6px 10px; border-left-color: currentColor }
 .prev { transform: rotate(180deg) }
@@ -198,10 +210,7 @@ pre { margin: 0; padding: 19px; font-size: 14px; white-space: pre-wrap; overflow
   .settings { padding: 9px }
   .list-window .cm-sequences span { padding: 5px 6px; gap: 6px; font-size: 15px }
   .list-window .cm-sequences svg { height: 24px; width: 24px }
-  .picture { aspect-ratio: auto; min-height: 270px }
-  .picture img { position: absolute; inset: 0 }
-  .picture img:nth-child(2) { left: 33.33% }
-  .picture img:nth-child(3) { left: 66.66% }
+  .sequence-screen { aspect-ratio: auto; min-height: 270px }
 }
 @media(max-width:900px) {
   .tools .search { width: auto; border: none; box-shadow: none; background: transparent }
@@ -240,7 +249,7 @@ pre { margin: 0; padding: 19px; font-size: 14px; white-space: pre-wrap; overflow
   .showcase { display: flex; flex-direction: column }
   .side,.monitor { width: 100%; grid-template-columns: minmax(0,1fr) }
   .monitor { order: -1 }
-  .picture { aspect-ratio: 1.5; min-height: 0; flex: none; width: 100% }
+  .sequence-screen { aspect-ratio: 1.5; min-height: 0; flex: none; width: 100% }
   .list-window .cm-sequences span { padding: 7px 10px; font-size: 16px; gap: 12px }
   .list-window .cm-sequences svg { height: 30px; width: 30px }
   .transport .cm-btn { min-width: 32px }
@@ -278,4 +287,16 @@ pre { margin: 0; padding: 19px; font-size: 14px; white-space: pre-wrap; overflow
 @media (min-width: 901px) and (max-width: 1050px) {
   .list-window .cm-sequences span { gap: 5px; padding-inline: 4px }
   .cm-bar-text { padding-inline: 6px }
+}
+
+@container (max-width: 470px) {
+  .transport .music-label { display: none }
+}
+@container (max-width: 405px) {
+  .transport .sequence-label { display: none }
+  .transport .cm-btn { min-width: 32px; padding-inline: 5px }
+}
+@container (max-width: 303px) {
+  .transport .cm-btn { min-width: 28px; padding-inline: 3px; font-size: 13px }
+  .transport .cm-status { font-size: 11px; padding-inline: 1px }
 }
