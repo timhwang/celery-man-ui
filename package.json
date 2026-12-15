@@ -1,7 +1,7 @@
 {
   "name": "celery-man-ui",
-  "version": "0.3.0",
-  "description": "Retro desktop React components inspired by the Celery Man sketch.",
+  "version": "0.4.0",
+  "description": "A React component library",
   "license": "MIT",
   "repository": {
     "type": "git",

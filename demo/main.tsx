@@ -48,7 +48,7 @@ function Header({page, search, sound, toggleSound, theme, setTheme}: {
     if (e.key === 'Escape') { if (palette) paletteToggle.current?.focus(); close() }
   }}>
     <a className="brand" href="#overview" onClick={close}>
-      <PixelIcon name="computer" size={34}/>Celery Man UI
+      <PixelIcon name="computer" size={34}/>CeleryUI
     </a>
     <button className="menu-button" aria-label="Site navigation" aria-expanded={menu} onClick={() => {setMenu(!menu); setPalette(false)}}>☰</button>
     <nav aria-label="Sections" data-open={menu}>
@@ -90,13 +90,13 @@ function Hero() {
         <path fill="white" stroke="#121222" strokeWidth="2" d="M26 2h5v10h5v5h9v5h-9v5h-5v10h-5V27h-5v-5h-9v-5h9v-5h5Z"/>
         <path fill="#ffef69" stroke="#121222" strokeWidth="2" d="M9 36h4v6h6v4h-6v6H9v-6H3v-4h6Z"/>
       </svg>
-      <span className="wordmark">Celery Man <em>UI</em></span>
+      <span className="wordmark">Celery<em>UI</em></span>
       <svg className="stars" viewBox="0 0 50 60" shapeRendering="crispEdges" aria-hidden="true">
         <path fill="#ffef69" stroke="#121222" strokeWidth="2" d="M16 20h5v10h5v5h9v5h-9v5h-5v10h-5V45h-5v-5H2v-5h9v-5h5Z"/>
         <path fill="white" stroke="#121222" strokeWidth="2" d="M36 3h4v6h6v4h-6v6h-4v-6h-6V9h6Z"/>
       </svg>
     </h1>
-    <p>A React component library inspired by Tim and Eric’s <a href="https://www.youtube.com/watch?v=a8K6QUPmv8Q">Celery Man</a>.</p>
+    <p>A React component library</p>
     <div className="actions">
       <a className="cm-btn" data-primary href="#window">Browse components <span aria-hidden>→</span></a>
       <a className="cm-btn" href="#installation"><PixelIcon name="disk" size={20}/>Install</a>
@@ -142,7 +142,7 @@ function App() {
     }
   }, [])
   useEffect(() => {
-    document.title = page === 'Overview' ? 'Celery Man UI — React components' : page + ' — Celery Man UI'
+    document.title = page === 'Overview' ? 'CeleryUI — React components' : page + ' — CeleryUI'
   }, [page])
   return <Desktop theme={theme} scanlines={scanlines} className="app" onClickCapture={event => {
     if (sound && page !== 'Overview' && (event.target as HTMLElement).closest('button:not(.sound),a,input')) beep()
@@ -154,8 +154,8 @@ function App() {
       <Showcase sound={sound} setSound={setSound} scanlines={scanlines} setScanlines={setScanlines}/>
       <Library/>
     </main> : <Docs page={page} sound={sound} setSound={setSound} key={page}/>}
-    <footer><span>Celery Man UI v0.3.0</span><a href="#about">About</a>
-      <a href={repo + '/blob/main/LICENSE'}>MIT License</a><a href="https://www.youtube.com/watch?v=a8K6QUPmv8Q">Original sketch ↗</a>
+    <footer><span>CeleryUI v0.4.0</span>
+      <a href={repo + '/blob/main/LICENSE'}>MIT License</a><a href="https://www.youtube.com/watch?v=a8K6QUPmv8Q">Nude Tayne</a>
     </footer>
     {search && <Search close={() => setSearch(false)}/>}
   </Desktop>

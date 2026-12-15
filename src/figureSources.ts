@@ -1,3 +1,4 @@
+import special from '../media/figures/4d3d3d3.webp'
 import celery from '../media/figures/celery.webp'
 import oyster from '../media/figures/oyster.webp'
 import tayne from '../media/figures/tayne.webp'
@@ -31,4 +32,10 @@ export const figureSources: Record<SequenceName, FigureSource> = {
     src: tayne, width: 328, height: 384, columns: 6, rows: 4, fps,
     frames: [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 0, 1, 2, 3, 4, 5],
   },
+}
+
+// First full swing after the command, in the original sequence order.
+export const specialSource: FigureSource = {
+  src: special, width: 240, height: 384, columns: 8, rows: 6, fps,
+  frames: Array.from({ length: 48 }, (_, i) => i),
 }

@@ -17,6 +17,7 @@ export function Showcase({scanlines, setScanlines, sound, setSound}: {
 }) {
   const [index, setIndex] = useState(0)
   const [triple, setTriple] = useState(false)
+  const [special, setSpecial] = useState(false)
   const [contrast, setContrast] = useState(100)
   const [lines, setLines] = useState(welcome)
   const [visible, setVisible] = useState(true)
@@ -30,17 +31,28 @@ export function Showcase({scanlines, setScanlines, sound, setSound}: {
   }
   function loadSequence(i: number) {
     setVisible(true)
+    setSpecial(false)
+    setTriple(false)
     setIndex(i)
     log(identities[i].label + ' loaded.')
   }
   function engage(status: boolean) {
-    setTriple(status)
+    if (status) setIndex(0)
+    setSpecial(status)
+    setTriple(false)
     setVisible(true)
     log('4d3d3d3 ' + (status ? 'engaged.' : 'disengaged.'))
+  }
+  function tripleView(status: boolean) {
+    setSpecial(false)
+    setTriple(status)
+    setVisible(true)
+    log('Triple view ' + (status ? 'on.' : 'off.'))
   }
   function reset() {
     setScanlines(true)
     setTriple(false)
+    setSpecial(false)
     setContrast(100)
     controls.reset()
     log(identity.label + ' settings reset.')
@@ -64,13 +76,14 @@ export function Showcase({scanlines, setScanlines, sound, setSound}: {
     const q = text.toLowerCase()
     log('> ' + text)
     const i = identities.findIndex(x => q.includes(x.value))
-    if (i >= 0) loadSequence(i)
+    if (q.includes('4d3d3d3')) engage(!special || !visible)
+    else if (i >= 0) loadSequence(i)
     else if (q === 'clear') setLines([])
-    else if (q.includes('4d3d3d3')) engage(!triple)
+    else if (q === 'triple') tripleView(!triple)
     else if (q === 'reset') reset()
     else if (q === 'generate') generate()
-    else if (q === 'help') log('celery, oyster, tayne, hat wobble, 4d3d3d3, generate, reset, clear')
-    else if (q.includes('hat wobble')) {setTriple(false); loadSequence(2)}
+    else if (q === 'help') log('celery, oyster, tayne, hat wobble, 4d3d3d3, triple, generate, reset, clear')
+    else if (q.includes('hat wobble')) loadSequence(2)
     else log('Try typing “help”, Paul.')
   }
   return <section aria-label="Interactive CINCO desktop" className="showcase">
@@ -91,7 +104,8 @@ export function Showcase({scanlines, setScanlines, sound, setSound}: {
     </div>
     <div className="monitor">
       {visible ? <SequencePlayer sequence={identity.value} scanlines={scanlines} sound={sound} onSoundChange={setSound}
-        triple={triple} contrast={contrast} onTripleChange={engage} onSequenceChange={name => loadSequence(sequenceNames.indexOf(name))}
+        special={special} onSpecialChange={engage} triple={triple} onTripleChange={tripleView}
+        contrast={contrast} onSequenceChange={name => loadSequence(sequenceNames.indexOf(name))}
         showSliders={false} {...controls.settings} onVolumeChange={value => controls.change('volume', value)}
         onClose={() => {setVisible(false); log('Sequence closed.')}} /> : <Button onClick={() => loadSequence(index)}>
         <PixelIcon name="film" size={24} />Reopen {identity.label}</Button>}

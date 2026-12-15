@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type PointerEvent, type ComponentPropsWith
 import { Button, Checkbox, Dialog, Select, Slider, Window } from './components'
 import { DanceFigure } from './DanceFigure'
 import { PixelIcon } from './PixelIcon'
-import { figureSources } from './figureSources'
+import { figureSources, specialSource } from './figureSources'
 import { sequenceNames, sequenceSources, type SequenceName } from './sequenceSources'
 
 const titles = { celery: 'Celery Man', oyster: 'Oyster', tayne: 'Tayne' }
@@ -10,7 +10,7 @@ const icons = { celery: 'celery', oyster: 'oyster', tayne: 'hat' } as const
 const clamp = (n: number, low: number, high: number) => Math.max(low, Math.min(high, n))
 type Figure = {
   x: number; y: number; size: number; rotation: number
-  speed: number; mirrored: boolean; reverse: boolean; frame?: number; manualPlay?: boolean
+  speed: number; mirrored: boolean; reverse: boolean; frame?: number; manualPlay?: boolean; special?: boolean
 }
 type Cast = Record<SequenceName, Figure>
 const defaults = { rotation: 0, speed: 1, mirrored: false, reverse: false }
@@ -23,6 +23,10 @@ const order: SequenceName[] = ['oyster', 'celery', 'tayne']
 const origin = { celery: 0, oyster: 0, tayne: 0 }
 type Drag = { name: SequenceName; id: number; x: number; y: number; start: Figure; radius?: number }
 
+function sheetFor(name: SequenceName, cast: Cast) {
+  return name === 'celery' && cast.celery.special ? specialSource : figureSources[name]
+}
+
 // Export the exact poses at click time, omitting the selection, guides and backdrop.
 async function renderScene(cast: Cast, layers: SequenceName[], poses: typeof origin) {
   const canvas = document.createElement('canvas')
@@ -31,7 +35,7 @@ async function renderScene(cast: Cast, layers: SequenceName[], poses: typeof ori
   const ctx = canvas.getContext('2d')!
   for (const name of layers) {
     const { x, y, size, rotation, mirrored } = cast[name]
-    const { src, width, height, columns, frames } = figureSources[name]
+    const { src, width, height, columns, frames } = sheetFor(name, cast)
     const cell = frames[poses[name]]
     const img = new Image()
     img.src = src
@@ -109,7 +113,7 @@ export function FigureStage({ defaultSelected = 'celery', className, music, onMu
   }, [sound, track])
   useEffect(() => {
     if (scrub.current) scrub.current.value = String(poses.current[selected])
-  }, [selected, resetKey])
+  }, [selected, resetKey, current.special])
 
   function startDrag(event: PointerEvent<HTMLButtonElement>, name: SequenceName) {
     if (event.button !== 0 || !event.isPrimary) return
@@ -141,6 +145,11 @@ export function FigureStage({ defaultSelected = 'celery', className, music, onMu
     poses.current[selected] = index
     update(selected, { frame: index })
   }
+  function toggleSpecial() {
+    // The two dances have independent pose counts. Start the new sheet at frame zero.
+    poses.current.celery = 0
+    update('celery', { special: !cast.celery.special, frame: undefined, manualPlay: true })
+  }
   function reset() {
     poses.current = { ...origin }
     setCast(layout)
@@ -162,6 +171,8 @@ export function FigureStage({ defaultSelected = 'celery', className, music, onMu
         <Select aria-label="Music track" value={track} onChange={e => setTrack(e.target.value as SequenceName)}>
           {sequenceNames.map(key => <option key={key} value={key}>{titles[key]}</option>)}
         </Select>
+        {selected === 'celery' && <Button className="cm-special-toggle" aria-pressed={!!current.special}
+          onClick={toggleSpecial} title="Toggle Celery Man’s special dance">4d3d3d3</Button>}
         <audio loop ref={audio} preload="none"/>
       </div>
       <div>
@@ -176,7 +187,7 @@ export function FigureStage({ defaultSelected = 'celery', className, music, onMu
       {order.map(name => {
         const f = cast[name]
         const active = name === selected
-        const { width, height } = figureSources[name]
+        const { width, height } = sheetFor(name, cast)
         return <button key={resetKey + name} type="button" aria-label={`Move ${titles[name]}`}
           aria-pressed={active} hidden={solo && !active} className="cm-actor"
           style={{ zIndex: active ? 2 : 1, left: f.x + '%', top: f.y + '%', width: f.size * width / height / 2 + '%',
@@ -193,7 +204,7 @@ export function FigureStage({ defaultSelected = 'celery', className, music, onMu
             select(name)
             update(name, { x: clamp(f.x + dx, 4, 96), y: clamp(f.y + dy, 5, 95) })
           }}>
-          <DanceFigure name={name} aria-hidden="true" style={{ width: '100%', display: 'block' }}
+          <DanceFigure name={name} move={f.special ? '4d3d3d3' : 'default'} aria-hidden="true" style={{ width: '100%', display: 'block' }}
             speed={f.speed} mirrored={f.mirrored} reverse={f.reverse} paused={!playing(f) || (solo && !active)}
             frame={f.frame} onFrameChange={index => {
               poses.current[name] = index
@@ -218,7 +229,7 @@ export function FigureStage({ defaultSelected = 'celery', className, music, onMu
         <Slider aria-label="Speed" min={0.1} max={2} step={0.05} value={current.speed}
           onChange={e => update(selected, { speed: e.target.valueAsNumber })}/></label>
       <label><span>Pose <b>{playing(current) ? 'Auto' : 'Held'}</b></span>
-        <Slider aria-label="Pose" ref={scrub} min={0} max={figureSources[selected].frames.length - 1}
+        <Slider aria-label="Pose" ref={scrub} min={0} max={sheetFor(selected, cast).frames.length - 1}
           defaultValue={0} onPointerDown={() => hold(poses.current[selected])}
           onChange={e => hold(e.target.valueAsNumber)}/></label>
     </div>

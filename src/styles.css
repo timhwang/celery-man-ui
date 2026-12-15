@@ -441,3 +441,113 @@
   border: 1px solid var(--cm-ink);
 }
 .cm-preview .cm-body > div { margin-top: 8px; display: flex; align-items: center; justify-content: space-between; gap: 4px; flex-wrap: wrap }
+
+.cm-picture.cm-special {
+  grid-template-columns: minmax(0,1fr);
+  place-items: center;
+  background: radial-gradient(ellipse at 50% 60%,#ffc9eb,#df54ab 78%,#b93491);
+}
+@container (max-width: 530px) {
+  .cm-studio-tools .cm-btn.cm-special-toggle { min-width: 0; padding-inline: 6px }
+}
+@container (max-width: 320px) {
+  .cm-studio-tools .cm-btn { min-width: 0; padding-inline: 5px }
+}
+
+/* Articulated figures and beat editor */
+.cm-sequencer { container-type: inline-size; text-align: left; font-size: 14px }
+.cm-sequencer > .cm-body { padding: 7px 5px 5px }
+.cm-seq-top,.cm-seq-tools,.cm-seq-bottom,.cm-seq-pose-tools,.cm-routine-buttons {
+  display: flex; align-items: center; gap: 5px;
+}
+.cm-sequencer .cm-btn { min-height: 32px; padding: 5px 9px; font-size: 14px; gap: 6px }
+.cm-seq-top .cm-btn { font-weight: bold; flex: 1 }
+.cm-seq-top .cm-btn:last-of-type { flex: 0 0 auto }
+.cm-seq-top .cm-engage { background: #ffec6d; color: #20112a }
+.cm-seq-top .cm-engage[aria-pressed=true] { color: white; background: #af165e; box-shadow: var(--cm-down) }
+.cm-seq-workspace {
+  display: grid; grid-template-columns: minmax(0,1fr) 200px; gap: 10px; margin: 8px 0;
+}
+.cm-seq-workspace .cm-pose-stage {
+  margin: 0; display: grid; place-items: center; aspect-ratio: auto; min-height: 338px;
+  height: clamp(338px,52cqw,408px); grid-template: minmax(0,1fr) / minmax(0,1fr);
+}
+.cm-pose-stage > svg { height: 100%; max-width: 100%; z-index: 1; user-select: none }
+.cm-pose-stage > .cm-dance-figure { z-index: 1 }
+.cm-pose-stage .cm-edit-mode {
+  position: absolute; left: 7px; top: 7px; color: white; background: #00225e;
+  font: 14px/1 var(--cm-mono); padding: 4px 7px; pointer-events: none;
+}
+.cm-seq-inspector,.cm-special-info { display: flex; gap: 10px; flex-direction: column; justify-content: center }
+.cm-seq-parts { display: grid; gap: 4px; grid-template-columns: repeat(2,minmax(0,1fr)) }
+.cm-seq-parts .cm-btn:last-child { grid-column: 1/-1 }
+.cm-seq-axes { display: grid; gap: 8px; padding: 3px 4px; margin-block: auto }
+.cm-seq-axes label { display: grid; gap: 3px }
+.cm-seq-axes span { display: flex; justify-content: space-between; font-weight: bold }
+.cm-seq-axes b,.cm-seq-bottom b { color: var(--cm-accent); font-variant-numeric: tabular-nums; white-space: nowrap }
+.cm-seq-pose-tools .cm-btn { flex: 1 }
+@container (min-width: 616px) {
+  .cm-seq-inspector:has(.cm-seq-axes > :nth-child(4)) { gap: 5px }
+  .cm-seq-inspector:has(.cm-seq-axes > :nth-child(4)) .cm-seq-axes { gap: 2px; padding-block: 0 }
+  .cm-seq-inspector:has(.cm-seq-axes > :nth-child(4)) .cm-seq-axes label { gap: 0 }
+}
+.cm-seq-tip { line-height: 1.3; font-size: 13px; border-top: 1px solid var(--cm-mid); padding: 8px 2px 0 }
+.cm-special-info p { margin: 0; line-height: 1.4 }
+.cm-special-info strong { font-size: 17px }
+.cm-seq-tools { padding-top: 7px; border-top: 1px solid var(--cm-mid); flex-wrap: wrap }
+.cm-seq-tools strong { margin-right: auto; font-variant-numeric: tabular-nums }
+.cm-seq-tools .cm-btn { min-height: 28px; font-size: 13px; padding: 4px 9px }
+.cm-seq-strip {
+  display: flex; position: relative; gap: 5px; overflow-x: auto; padding: 7px;
+  background: #171931; box-shadow: var(--cm-down); margin: 7px 0;
+}
+.cm-seq-strip button {
+  position: relative; flex: 0 0 72px; background: #f0f1f6; color: #191932; cursor: pointer;
+  border: 2px solid transparent; padding: 3px 1px 3px 12px; display: grid; place-items: center;
+}
+.cm-seq-strip button:hover { background: #a8e9f5 }
+.cm-seq-strip button[aria-pressed=true] { background: var(--cm-accent); border-color: #ffec6d; color: white }
+.cm-seq-strip button span { position: absolute; top: 3px; left: 3px; font: bold 12px/1 var(--cm-font) }
+.cm-seq-strip svg { width: 48px; height: 46px }
+.cm-seq-bottom > .cm-btn:first-child { min-width: 89px; font-weight: bold }
+.cm-seq-bottom label { flex: 1; display: flex; gap: 12px; margin-inline: 10px; align-items: center }
+.cm-seq-bottom input { min-width: 0 }
+.cm-seq-bottom b { min-width: 65px; text-align: right }
+.cm-routine-dialog .cm-body > div { padding: 10px }
+.cm-routine-dialog p { margin: 0 0 10px }
+.cm-routine-dialog textarea {
+  display: block; width: 100%; min-height: 200px; height: 34vh; padding: 8px;
+  font: 14px/1.35 monospace; color: #061442; resize: vertical;
+}
+.cm-routine-dialog [role=status] { margin: 6px 0; min-height: 1.3em }
+.cm-routine-buttons { flex-wrap: wrap; justify-content: flex-end }
+@container (max-width: 615px) {
+  .cm-seq-workspace { grid-template-columns: minmax(0,1fr); gap: 8px }
+  .cm-seq-workspace .cm-pose-stage { min-height: 0; height: clamp(235px,81cqw,315px) }
+  .cm-seq-inspector { display: grid; gap: 7px; grid-template-columns: minmax(0,1fr) }
+  .cm-seq-parts { display: flex; flex-wrap: wrap; gap: 3px }
+  .cm-seq-parts .cm-btn { flex: 1; font-size: 13px; padding-inline: 5px }
+  .cm-seq-axes { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px 16px; padding-block: 0 }
+  .cm-seq-tip { padding: 0; font-size: 12px; border: 0 }
+  .cm-seq-top .cm-btn { padding-inline: 5px; font-size: 13px; gap: 2px }
+  .cm-special-info { gap: 6px }
+  .cm-seq-strip button { flex-basis: 62px }
+  .cm-seq-strip svg { width: 39px; height: 38px }
+}
+@container (max-width: 460px) {
+  .cm-seq-top .cm-btn:not(:last-of-type) svg { display: none }
+  .cm-seq-top,.cm-seq-tools,.cm-seq-bottom { gap: 3px }
+  .cm-seq-top .cm-btn { font-size: 12px; padding-inline: 3px }
+  .cm-seq-tools .cm-btn { flex: 1; padding-inline: 5px }
+  .cm-seq-tools strong { width: 100%; font-size: 13px }
+  .cm-seq-bottom { flex-wrap: wrap }
+  .cm-seq-bottom label { min-width: 65%; margin-inline: 5px }
+  .cm-seq-bottom .cm-btn { flex: 1 }
+  .cm-seq-bottom > .cm-btn:first-child { min-width: 65px }
+}
+@container (max-width: 305px) {
+  .cm-seq-top { flex-wrap: wrap }
+  .cm-seq-top .cm-btn:nth-child(-n+3) { flex-basis: 28% }
+  .cm-seq-top .cm-btn:last-of-type { flex: 1 }
+  .cm-seq-parts .cm-btn { font-size: 12px; padding-inline: 3px }
+}

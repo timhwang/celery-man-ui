@@ -1,5 +1,10 @@
 import { useState } from 'react'
-import { Button, Checkbox, DanceFigure, Desktop, Dialog, Fieldset, FigureStage, IdentityScan, Input, MediaFrame, PixelIcon, Progress, Radio, Select, SequenceList, SequencePlayer, Shortcut, Slider, StatusBar, Terminal, Window } from '../src'
+import {
+  Button, Checkbox, DanceFigure, DanceSequencer, Desktop, Dialog, Fieldset, FigureStage,
+  IdentityScan, Input, MediaFrame, PixelIcon, Progress, Radio, RiggedFigure, RoutinePlayer,
+  Select, SequenceList, SequencePlayer, Shortcut, Slider, StatusBar, Terminal, Window,
+  engage4d3d3d3, neutralPose,
+} from '../src'
 
 export function WindowExample() {
   const [open, setOpen] = useState(true)
@@ -131,6 +136,29 @@ export function IdentityScanExample() {
 
 export function PixelIconExample() {
   return <PixelIcon name="celery" size={60} title="Celery" />
+}
+
+export function DanceSequencerExample() {
+  return <DanceSequencer storageKey="celeryui.routines.v1" />
+}
+
+export function RiggedFigureExample() {
+  const [pose, setPose] = useState(neutralPose)
+  return <>
+    <RiggedFigure name="tayne" pose={pose} onPoseChange={setPose} />
+    <Button onClick={() => setPose(neutralPose)}>Reset pose</Button>
+  </>
+}
+
+export function RoutinePlayerExample() {
+  const [routine, setRoutine] = useState(engage4d3d3d3)
+  return <>
+    <RoutinePlayer routine={routine} />
+    <label>Tempo {routine.bpm} BPM
+      <Slider min={40} max={240} value={routine.bpm}
+        onChange={e => setRoutine({ ...routine, bpm: e.target.valueAsNumber })} />
+    </label>
+  </>
 }
 
 export function FigureStageExample() {

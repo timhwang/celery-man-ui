@@ -1,8 +1,8 @@
-# Celery Man UI
+# CeleryUI
 
-Build a retro desktop with 21 React components. Arrange Celery Man, Oyster, and Tayne on a stage, drop a transparent dancer into your own layout, or play the video sequences with music.
+Build a retro desktop with 24 React components. Pose Celery Man, Oyster, and Tayne, choreograph a loop, or play the recorded dances with music.
 
-[Try the figure stage](https://timhwang.github.io/celery-man-ui/#figurestage) · [Explore the desktop](https://timhwang.github.io/celery-man-ui/) · [Get v0.3.0](https://github.com/timhwang/celery-man-ui/releases/tag/v0.3.0)
+[Make a dance](https://timhwang.github.io/celery-man-ui/#dancesequencer) · [Arrange the figures](https://timhwang.github.io/celery-man-ui/#figurestage) · [Explore the desktop](https://timhwang.github.io/celery-man-ui/) · [Get v0.4.0](https://github.com/timhwang/celery-man-ui/releases/tag/v0.4.0)
 
 This unofficial fan project takes its visual cues from Tim and Eric’s [Celery Man sketch](https://www.youtube.com/watch?v=a8K6QUPmv8Q). The interactive showcase was inspired by [Evangelion UI](https://www.ff.bio/ui/evangelion).
 
@@ -11,21 +11,65 @@ This unofficial fan project takes its visual cues from Tim and Eric’s [Celery 
 Use matching versions of React and React DOM, either 18 or 19. Install the prebuilt package from GitHub Releases.
 
 ```sh
-npm install https://github.com/timhwang/celery-man-ui/releases/download/v0.3.0/celery-man-ui-0.3.0.tgz
+npm install https://github.com/timhwang/celery-man-ui/releases/download/v0.4.0/celery-man-ui-0.4.0.tgz
 ```
 
 The package includes ES modules, CommonJS, and TypeScript declarations. Import the stylesheet once in your app.
 
 ```tsx
-import { Desktop, FigureStage } from 'celery-man-ui'
+import { DanceSequencer, Desktop } from 'celery-man-ui'
 import 'celery-man-ui/styles.css'
 
 export default function Computer() {
   return (
     <Desktop theme="classic" style={{ padding: 24 }}>
-      <FigureStage />
+      <DanceSequencer storageKey="celeryui.routines.v1" />
     </Desktop>
   )
+}
+```
+
+## DanceSequencer
+
+Choose a dancer and select a pose in the filmstrip. Drag a hand or foot to bend the limb, an elbow or knee to swing it, or the hips to move the whole body. Use the sliders for precise adjustments.
+
+**Add pose** duplicates the selected pose. Try **Mirror** on the copy, then press **Play**. Each pose takes one beat. Adjust the tempo from 40 to 240 BPM. Use **Reset pose** or **Remove** to revise the sequence.
+
+Each dancer starts with a short routine. Supply `defaultRoutine` to initialize your own, `onRoutineChange` to receive edits, and `storageKey` to save changes in local storage. Omit the key for in-memory editing. The **Routine** dialog exports and imports JSON. Importing replaces the routine for its dancer.
+
+### Celery Man’s 4d3d3d3
+
+Press **4d3d3d3** in the sequencer to see the recorded swing. Choose **Edit moves** to work with a pose-by-pose approximation on a separate timeline. Your custom dance stays intact.
+
+Type `4d3d3d3` in the desktop terminal or select Celery Man in FigureStage or SequencePlayer and press **4d3d3d3**. For the recorded dance alone, render `<DanceFigure name="celery" move="4d3d3d3" />`. The `triple` command controls the three-video view separately.
+
+## RiggedFigure
+
+Pass a pose and change handler to enable draggable joints. Omit the handler to display a pose without controls.
+
+```tsx
+import { useState } from 'react'
+import { RiggedFigure, neutralPose } from 'celery-man-ui'
+
+export function PoseEditor() {
+  const [pose, setPose] = useState(neutralPose)
+  return <RiggedFigure name="tayne" pose={pose} onPoseChange={setPose} />
+}
+```
+
+Left and right follow the viewer’s screen. Arms and thighs start at zero degrees pointing down. Elbows and knees rotate relative to the upper limb. Set `lean` and `head` to tilt the torso and head, or `shift` and `lift` to move the hips. These are 2D rigs, so extreme poses can show seams between parts.
+
+## RoutinePlayer
+
+A `Routine` contains the dancer’s `name`, integer `bpm`, and 1–32 complete `poses`. Use `parseRoutine(json)` to validate an exported routine. Pass a fractional `beat` for precise control, or omit it to loop through the poses.
+
+```tsx
+import { RoutinePlayer, engage4d3d3d3 } from 'celery-man-ui'
+
+const routine = engage4d3d3d3()
+
+export function Swing() {
+  return <RoutinePlayer routine={routine} />
 }
 ```
 
@@ -37,7 +81,7 @@ Use **Solo** to isolate one dancer. **Save PNG** opens a preview of the visible 
 
 Set `defaultSelected="tayne"` to start on Tayne. Pass `music` and `onMusicChange` together to control the soundtrack from another button.
 
-The figures are transparent 2D cutouts from the sketch. You can pose each dancer by choosing a recorded frame. Individual joints and 3D angles aren’t editable.
+FigureStage uses transparent cutouts from the recorded dances. To move individual joints, use [DanceSequencer](#dancesequencer).
 
 ## DanceFigure
 
@@ -54,13 +98,15 @@ export function Tayne() {
 | Prop | Behavior |
 | --- | --- |
 | `name` | Choose `celery` (default), `oyster`, or `tayne`. |
+| `move` | Choose `default` or `4d3d3d3` for Celery Man. |
+| `loopLength` | Loop the first portion of the dance as a percentage. Defaults to 100. |
 | `speed` | Multiply playback speed. The default is 1. Zero holds the current pose. |
 | `paused` | Pause or resume. Omit to respect the viewer’s reduced motion preference. |
 | `reverse`, `mirrored` | Play backward or flip the figure horizontally. |
 | `frame` | Hold a zero-based playback frame. Set to `undefined` to resume from that pose. |
 | `onFrameChange` | Receive the current frame index as playback advances. |
 
-For a custom scrubber, use `figureSources[name].frames.length - 1` as the maximum index. Each entry in `frames` identifies a zero-based cell in the WebP sheet, counting across each row. The source also exposes `src`, `fps`, `columns`, `rows`, and the `width` and `height` of one cell.
+For a full-length scrubber, use `figureSources[name].frames.length - 1` as the maximum index, or `specialSource.frames.length - 1` for 4d3d3d3. Each entry in `frames` identifies a zero-based cell in the WebP sheet, counting across each row. The source also exposes `src`, `fps`, `columns`, `rows`, and the `width` and `height` of one cell.
 
 The package embeds the sheets as data URLs. If your app uses a Content Security Policy, allow `data:` in `img-src` for figures and in `media-src` for music and video.
 
@@ -79,6 +125,7 @@ Use `defaultSequence` for the initial selection. In uncontrolled mode, the playe
 | `loopLength` | `onLoopLengthChange` | Loop the first 25–100% of each clip. |
 | `volume` | `onVolumeChange` | Set music volume from 0 to 100. |
 | `sound` | `onSoundChange` | Enable or mute music. |
+| `special` | `onSpecialChange` | Play Celery Man’s recorded 4d3d3d3 dance. |
 | `triple` | `onTripleChange` | Show three videos when enabled. |
 
 Set `showSliders={false}` to hide the sliders. Pass `sources` to replace media for individual sequences. The remaining sequences keep their bundled media.

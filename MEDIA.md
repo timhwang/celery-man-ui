@@ -1,6 +1,6 @@
 # Media credits
 
-The [MIT license](LICENSE) covers the Celery Man UI code only. The source sketch is [Dance Paul Rudd, Dance](https://www.youtube.com/watch?v=a8K6QUPmv8Q) from *Tim and Eric Awesome Show, Great Job!* on Adult Swim.
+The [MIT license](LICENSE) covers the CeleryUI code only. The source sketch is [Dance Paul Rudd, Dance](https://www.youtube.com/watch?v=a8K6QUPmv8Q) from *Tim and Eric Awesome Show, Great Job!* on Adult Swim.
 
 ## Transparent figures
 
@@ -9,12 +9,19 @@ The [MIT license](LICENSE) covers the Celery Man UI code only. The source sketch
 | Figure | Sketch time | Sprite sheet |
 | --- | --- | --- |
 | Celery Man | 0:31 | `media/figures/celery.webp` |
+| Celery Man · 4d3d3d3 | 0:40.3 | `media/figures/4d3d3d3.webp` |
 | Oyster | 0:43 | `media/figures/oyster.webp` |
 | Tayne | 1:16 | `media/figures/tayne.webp` |
 
+The recorded 4d3d3d3 swing uses 48 frames. Where the window cropped the edge of Celery Man’s hand, adjacent frames supplied the missing detail.
+
+## Articulated figures
+
+`RiggedFigure`, `RoutinePlayer`, and `DanceSequencer` use overlapping cutouts for each joint, with close-ups from the same footage for the heads. These parts are packed into `media/rigs/celery.webp`, `media/rigs/oyster.webp`, and `media/rigs/tayne.webp`. The editable routine returned by `engage4d3d3d3()` approximates the recorded swing with keyframes.
+
 ## Player clips and music
 
-The video and music loops come from [skluck/celery-man](https://github.com/skluck/celery-man/tree/4f74aebe1c9e5f416ce2226e4339b746982b0d76), a project based on [Alex Meub’s CINCO desktop](https://celeryman.alexmeub.com/). `SequencePlayer` uses both camera views. `FigureStage` shares the music loops.
+The video and music loops come from [skluck/celery-man](https://github.com/skluck/celery-man/tree/4f74aebe1c9e5f416ce2226e4339b746982b0d76), a project based on [Alex Meub’s CINCO desktop](https://celeryman.alexmeub.com/). `SequencePlayer` uses both camera views. `FigureStage` and `DanceSequencer` share the music loops.
 
 | Sequence | Dance | Close-up | Music |
 | --- | --- | --- | --- |

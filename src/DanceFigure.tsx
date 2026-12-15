@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, type HTMLAttributes } from 'react'
-import { figureSources } from './figureSources'
+import { figureSources, specialSource } from './figureSources'
 import type { SequenceName } from './sequenceSources'
 
 const labels = { celery: 'Celery Man', oyster: 'Oyster', tayne: 'Tayne' }
@@ -7,6 +7,10 @@ const useBrowserLayout = typeof window === 'undefined' ? useEffect : useLayoutEf
 
 export type DanceFigureProps = HTMLAttributes<HTMLSpanElement> & {
   name?: SequenceName
+  /** Celery Man's 4d3d3d3 dance. Other dancers keep their regular move. */
+  move?: 'default' | '4d3d3d3'
+  /** Play the first portion of the sequence as a percentage. */
+  loopLength?: number
   /** Playback multiplier. Zero holds the current pose. */
   speed?: number
   /** Defaults to the viewer's reduced motion preference. */
@@ -29,11 +33,13 @@ function position(sheet: typeof figureSources[SequenceName], index: number) {
 }
 
 export function DanceFigure({
-  name = 'celery', speed = 1, paused, reverse = false, mirrored = false,
+  name = 'celery', move = 'default', loopLength = 100, speed = 1, paused, reverse = false, mirrored = false,
   frame, onFrameChange, className, style, ...props
 }: DanceFigureProps) {
-  const sheet = figureSources[name]
-  const count = sheet.frames.length
+  const special = name === 'celery' && move === '4d3d3d3'
+  const sheet = special ? specialSource : figureSources[name]
+  const percent = Number.isFinite(loopLength) ? Math.max(0, Math.min(100, loopLength)) : 100
+  const count = Math.max(1, Math.round(sheet.frames.length * percent / 100))
   const held = frame === undefined ? undefined
     : Number.isFinite(frame) ? Math.min(count - 1, Math.max(0, Math.floor(frame))) : 0
   const element = useRef<HTMLSpanElement>(null)
@@ -52,6 +58,9 @@ export function DanceFigure({
     const playhead = cursor.current
     if (held !== undefined) {
       playhead.index = held
+      playhead.fraction = 0
+    } else if (playhead.index >= count) {
+      playhead.index = 0
       playhead.fraction = 0
     }
     node.style.backgroundPosition = position(sheet, playhead.index)
@@ -89,7 +98,7 @@ export function DanceFigure({
     }
   }, [sheet, count, held, paused, reverse, speed])
 
-  return <span role="img" aria-label={labels[name]} {...props} ref={element}
+  return <span role="img" aria-label={special ? 'Celery Man performing 4d3d3d3' : labels[name]} {...props} ref={element}
     className={`cm-dance-figure ${className ?? ''}`.trim()}
     style={{
       display: 'inline-block', width: sheet.width, maxWidth: '100%',
