@@ -32,7 +32,7 @@ export function useAudio(scene: Scene) {
     function syncMusic() {
       const { active, actors, overlay, volume, music: enabled } = current.current
       const actor = actors[active]
-      if (!unlocked || muted || hidden || replying || overlay || !enabled || !actor.visible || actor.paused || !volume) {
+      if (!unlocked || muted || hidden || replying || (overlay && overlay !== 'finale') || !enabled || !actor.visible || actor.paused || !volume) {
         if (playing) {
           musicId++
           playing = false

@@ -80,8 +80,6 @@ button { cursor:pointer }
 .notice-text { display:flex; align-items:center; gap:18px; padding:20px; font-weight:bold; font-size:17px }
 .notice-text svg { flex-shrink:0 }
 .notice-actions { display:flex; justify-content:flex-end; gap:8px; margin:5px }
-.notice.blocked { width:min(90%,480px) }
-.block { display:grid; justify-items:center; align-content:center; gap:14px; height:min(23vh,175px); background:#040408; color:white; font:27px var(--cm-mono); letter-spacing:.14em }
 .crash { box-shadow:var(--cm-up), 5px 5px #111, 21px 21px #b7b7b7, 23px 23px #17141e,42px 42px #b7b7b7, 44px 44px #111 }
 .crash .cm-bar { background:#ad173a }
 .printer-slot { border-top:7px solid #222; margin:12px 10px 0; overflow:hidden }
@@ -204,3 +202,36 @@ button { cursor:pointer }
 .print-frame[data-subject=oyster] img { position:absolute; width:160%; left:-31.5%; top:-61%; height:226%; transform:rotate(2deg) }
 .print-proof { max-width:100%; margin:8px auto 0; background:white; padding:12px }
 .print-proof .print-frame { overflow:hidden }
+
+/* The original ID windows accumulate in steps on the desktop. */
+.tayne-finale {
+  --start:9%; --width:min(29.5%,64vh); position:absolute; inset:0; isolation:isolate;
+  border:0; padding:0; background:none; overflow:hidden; container-type:size;
+}
+.cinco-copy {
+  left:calc(var(--start) + (97% - var(--start) - var(--width)) * var(--offset));
+  position:absolute; width:var(--width); height:93%; color:#151521; text-align:left; background:#eaeaea;
+  padding:2px; border:1px solid #57585a; box-shadow:inset 1px 1px white, inset -1px -1px #888, 2px 2px #16264345;
+  font:clamp(11px,1.34cqw,24px)/1 Arial,sans-serif;
+}
+.copy-title { display:flex; height:5.75%; min-height:18px; border:1px solid #868686 }
+.copy-title > * { display:grid; place-content:center; padding:0 .36em; box-shadow:var(--cm-up); white-space:nowrap }
+.copy-title strong { flex:1; justify-content:start; font-weight:400 }
+.copy-title b { min-width:1.25em; padding:0 }
+.copy-stage {
+  position:absolute; inset:10% 3px 3px; border:1px solid #bcbcbc; background:#eee;
+  container-type:size; display:grid; place-items:center; overflow:hidden;
+}
+.copy-stage > span {
+  height:min(99cqh,132cqw); aspect-ratio:328/384; background-repeat:no-repeat;
+  background-position:var(--frame-x) var(--frame-y);
+}
+@container (aspect-ratio < 5/4) {
+  .cinco-copy { --start:4%; --width:42%; height:min(90cqh,78cqw) }
+}
+@container (aspect-ratio < 4/5) {
+  .cinco-copy { --width:56%; height:min(85cqh,110cqw) }
+  .copy-title b:last-child { display:none }
+}
+.camera[data-mosaic] { background:radial-gradient(ellipse at 50% 64%,#ffd6ee,#ee72ba 68%,#cd4796) }
+.pixel-tayne { width:min(100cqw,100cqh); height:auto; image-rendering:pixelated }

@@ -2,11 +2,11 @@ import type { Action, Dancer } from './commands'
 import type { Pose } from '../src/kinematics'
 
 export type Cue = 'hello'|'loaded'|'engaged'|'oyster'|'print'|'yes'|'beta'|'tayne'|'hat'|'flar'|'repeat'|'warning'|'reveal'|'call'
-type Overlay = 'printer'|'beta'|'warning'|'repeat'|'blocked'|'phone'|'crash'|'invite'|'intro'
+type Overlay = 'printer'|'beta'|'warning'|'repeat'|'finale'|'phone'|'crash'|'invite'|'intro'
 export type Actor = {
   visible: boolean; paused: boolean; reverse: boolean; mirrored: boolean
   speed: number; size: number; x: number; y: number; copies: number
-  special: boolean; wobble: boolean; pose?: Partial<Pose>
+  special: boolean; wobble: boolean; mosaic?: boolean; pose?: Partial<Pose>
 }
 export type Scene = {
   step: number; free: boolean; active: Dancer; actors: Record<Dancer, Actor>
@@ -33,6 +33,10 @@ function show(s: Scene, who: Dancer, replace = false) {
   s.overlay = undefined
   return s.actors[who]
 }
+function revealTayne(s: Scene) {
+  show(s, 'tayne', true)
+  s.actors.tayne = { ...fresh(), visible: true, mosaic: true }
+}
 type Line = {
   line: string; matches: RegExp; response: string; cue?: Cue; overlay?: Overlay
   act?: (s: Scene) => void; typed?: boolean
@@ -55,12 +59,12 @@ export const script: Line[] = [
     act:s=>{ Object.assign(show(s,'tayne',true),{copies:3,wobble:false,paused:false,pose:undefined}) } },
   { line:'Is there any way to generate a nude Tayne?', matches:/nude|nud[e]? ?t|new (?:tayne|tain|tane|tame)|generate.*(?:tain|tayne|tane|tame)|naked/, response:'Not computing. Please repeat.', cue:'repeat',overlay:'repeat' },
   { line:'Nude. Tayne.',matches:/nude|nud[e]? ?t|new (?:tayne|tain|tane|tame)|naked/, response:'This is not suitable for work. Are you sure?', cue:'warning',overlay:'warning' },
-  { line:'Mm-hmm.',matches:/^(?:m+ ?h*m+|uh ?huh|hm+|yes|yep|sure|ok|okay|yeah|i am|go ahead|confirm|affirmative)/, response:'Okay.',cue:'reveal',overlay:'blocked' },
-  { line:'Oh, [bleep]!',matches:/^(?:oh|ah|whoa|wow|bleep|beep|shit|sh|shoot|oops)/,response:'Paul?',overlay:'blocked' },
+  { line:'Mm-hmm.',matches:/^(?:m+ ?h*m+|uh ?huh|hm+|yes|yep|sure|ok|okay|yeah|i am|go ahead|confirm|affirmative)/, response:'Okay.',cue:'reveal',act:revealTayne },
+  { line:'Oh, [bleep]!',matches:/^(?:oh|ah|whoa|wow|bleep|beep|shit|sh|shoot|oops)/,response:'Paul?' },
   { line:'I’m okay.',matches:/i m (?:ok|fine|alright|all right)|i am (?:ok|fine)|^ok|im ok/, response:'Excuse me, Paul. Your wife is on the phone. It’s an emergency.',cue:'call',overlay:'phone' },
   { line:'I’ll get it later.',matches:/later|ignore|decline|hold (?:it|my calls)|i ll get it/, response:'Call on hold.' },
-  { line:'We have important work to do.',matches:/important work|work to do|back to work/,response:'ERROR. BETA TAYNE. IMPROPER CODING.',overlay:'crash',
-    act:s=>{ for (const d of dancers) s.actors[d].visible=true; s.active='tayne' } },
+  { line:'We have important work to do.',matches:/important work|work to do|back to work/,response:'',overlay:'finale',
+    act:s=>{ show(s,'tayne',true); s.actors.tayne={...fresh(),visible:true} } },
 ]
 export function normalize(line: string) {
   return line.toLowerCase().replace(/[’']/g,' ').replace(/[^a-z0-9 ]+/g,' ').trim().replace(/\s+/g,' ')
@@ -119,6 +123,7 @@ function improvise(s: Scene, a: Action) {
     case 'volume': s.volume=a.amount ?? .35;s.music=s.volume>0;s.message='Volume '+Math.round(s.volume*100)+'%.';return
     case 'help': s.help=true;s.message='CINCO command reference.';return
     case 'ignore': case 'answer': s.overlay=undefined;s.message=a.kind==='answer'?'Line one connected.':'Call on hold.';return
+    case 'reveal': revealTayne(s);s.cue='reveal';s.message='Okay.';return
     case 'error': s.overlay='crash';s.message='ERROR. BETA TAYNE. IMPROPER CODING.';return
     case 'print': s.active=names[0];s.overlay='printer';s.message='Printing '+label+'.';s.cue=s.active==='oyster'?'print':undefined;s.printRequest=s.serial;return
   }
@@ -173,6 +178,7 @@ export function run(prev: Scene, text: string, actions: Action[] = []): Scene {
   }
   for (const action of actions) {
     switch (action.kind) {
+      case 'finale': return replayTo(s,script.length)
       case 'restart': return replayTo(s,0)
       case 'reset': return replayTo(s,s.step)
       case 'next': s.free=false;advance(s);break

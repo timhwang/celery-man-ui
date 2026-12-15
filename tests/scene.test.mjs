@@ -20,11 +20,18 @@ test('all 17 prompts advance by one step and preserve the order of visual cues',
     if (i === 2) assert.deepEqual(visible(s), ['celery', 'oyster'])
     if (i === 8) assert.equal(s.actors.tayne.wobble, true)
     if (i === 9) assert.equal(s.actors.tayne.copies, 3)
-    if (i === 12) assert.equal(s.overlay, 'blocked')
+    if (i === 12 || i === 13) {
+      assert.deepEqual(visible(s), ['tayne'])
+      assert.equal(s.actors.tayne.mosaic, true)
+      assert.equal(s.actors.tayne.copies, 1)
+      assert.equal(s.overlay, undefined)
+    }
     if (i === 14) assert.equal(s.overlay, 'phone')
   }
-  assert.deepEqual(visible(s), dancers)
-  assert.equal(s.overlay, 'crash')
+  assert.deepEqual(visible(s), ['tayne'])
+  assert.equal(s.actors.tayne.mosaic, undefined)
+  assert.equal(s.message, '')
+  assert.equal(s.overlay, 'finale')
 })
 
 test('common dictation variants follow the same script', () => {
@@ -40,7 +47,7 @@ test('common dictation variants follow the same script', () => {
     s = say(s, line)
     assert.equal(s.step, index + 1, line)
   }
-  assert.equal(s.overlay, 'crash')
+  assert.equal(s.overlay, 'finale')
 })
 
 test('an improvised detour keeps the next scripted line and the previous scene intact', () => {
@@ -119,4 +126,31 @@ test('print jobs are issued only for a fresh print request, never by rewinding o
   const another = say(other, 'Print Celery Man')
   assert.equal(another.active, 'celery')
   assert.notEqual(another.printRequest, other.printRequest)
+})
+
+test('the reveal keeps the warning in the script and works directly during improvisation', () => {
+  const ask = say(jump(boot(), 10), 'Is there a way to generate a nude Tayne?')
+  assert.equal(ask.overlay, 'repeat')
+  const warning = say(ask, 'Nude. Tayne.')
+  assert.equal(warning.overlay, 'warning')
+  const yes = say(warning, 'yes')
+  assert.equal(yes.actors.tayne.mosaic, true)
+  assert.equal(yes.cue, 'reveal')
+  const detour = say(say(boot(), 'free play'), 'Nude Tayne')
+  assert.equal(detour.step, 0)
+  assert.equal(detour.actors.tayne.mosaic, true)
+  assert.equal(say(detour, 'pause tayne').actors.tayne.paused, true)
+  assert.equal(say(detour, 'Load Tayne').actors.tayne.mosaic, undefined)
+})
+
+test('the final line replaces any improvised windows and the previous cue restores the reveal', () => {
+  const finale = say(say(boot(), 'load celery and oyster'), 'we have important work to do')
+  assert.equal(finale.overlay, 'finale')
+  assert.equal(finale.step, script.length)
+  assert.deepEqual(visible(finale), ['tayne'])
+  const back = jump(finale, finale.step-1)
+  assert.equal(back.actors.tayne.mosaic, true)
+  assert.equal(back.overlay, undefined)
+  assert.equal(say(back, 'next').overlay, 'finale')
+  assert.equal(say(finale, 'restart').overlay, 'intro')
 })

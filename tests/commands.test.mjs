@@ -66,9 +66,13 @@ test('controls for color, sound, and scanlines stay separate', () => {
   ])
 })
 
-test('unknown input returns no actions and the simulated error stays on screen', () => {
+test('unknown input is ignored and the two Tayne commands have distinct actions', () => {
   for (const line of ['', 'Please.', 'What is the weather?', 'Call my wife', 'Open a web browser']) {
     assert.deepEqual(commands(line), [], line)
   }
-  assert.deepEqual(commands('Nude. Tayne.'), [{kind:'error'}])
+  for (const text of ['Nude. Tayne.', 'Nude Tayne', 'Show me a pixelated Tayne', 'Topless Tane']) {
+    assert.deepEqual(commands(text), [{kind:'reveal'}])
+  }
+  assert.deepEqual(commands('We have important work to do.'), [{kind:'finale'}])
+  assert.deepEqual(commands('Show an error'), [{kind:'error'}])
 })

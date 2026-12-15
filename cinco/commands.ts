@@ -3,7 +3,7 @@ export type Action = {
   kind: 'load' | 'add' | 'focus' | 'close' | 'print' | 'mirror' | 'reverse' | 'pause' | 'play'
     | 'wobble' | 'flar' | 'special' | 'triple' | 'solo' | 'dance' | 'music' | 'volume' | 'speed'
     | 'size' | 'move' | 'color' | 'scanlines' | 'tile' | 'clear' | 'reset' | 'help' | 'repeat'
-    | 'next' | 'restart' | 'freestyle' | 'script' | 'answer' | 'ignore' | 'error' | 'pose'
+    | 'next' | 'restart' | 'freestyle' | 'script' | 'answer' | 'ignore' | 'error' | 'pose' | 'reveal' | 'finale'
   who?: Dancer | 'all'
   value?: string
   amount?: number
@@ -17,6 +17,7 @@ function normalize(text: string) {
     .replace(/\b(?:salary|cell?er[yi]|seller y|sell a re|sell?ery|celeryman|celebrity man)s?(?: m[ae]n)?\b/g, 'celery')
     .replace(/\b(?:oysters?|oisters?|oy ster|oy stir|oi stir)\b/g, 'oyster')
     .replace(/\b(?:tayne?|tane|tain[e]?|thane|tame|tyne|t pain)s?\b/g, 'tayne')
+    .replace(/\b(nude|naked|topless|shirtless|pixelated)[\s,.!?]+tayne\b/g, '$1 tayne')
     .replace(/\b(?:4|four|for)\s*(?:d|dee)(?:\s*(?:three|3)\s*(?:d|dee)){2}(?:\s*(?:three|3))?\b/g, 'special')
     .replace(/\bforty (?:thirty |three d ){2}three\b/g, 'special')
     .replace(/\bfl[ae]+i?r[egh]*\s*g[aeu]n+\s*st[oa][wve]*\b/g, 'flar')
@@ -37,7 +38,9 @@ const globalCommands: [RegExp, Action['kind']][] = [
   [/\b(?:next|skip|continue the sketch)\b/, 'next'],
   [/\b(?:ignore|decline|reject|hang up|voicemail|not now|dont answer|hold my calls|get it later)\b/, 'ignore'],
   [/\b(?:answer|pick up|take the call)\b/, 'answer'],
-  [/\b(?:nsfw|nude|naked|improper coding|error)\b/, 'error'],
+  [/\b(?:important work|work to do|tayne finale|multiply tayne windows)\b/, 'finale'],
+  [/\b(?:nude|naked|topless|shirtless|pixelated)\b.*\btayne\b|\btayne\b.*\b(?:nude|naked|topless|shirtless|pixelated)\b/, 'reveal'],
+  [/\b(?:nsfw|improper coding|error)\b/, 'error'],
   [/\b(?:clear|empty desktop)\b/, 'clear'],
   [/\b(?:reset|restore defaults|back to normal)\b/, 'reset'],
   [/\b(?:tile|arrange|line (?:them |everyone )?up|spread (?:them |everyone )?out)\b/, 'tile'],

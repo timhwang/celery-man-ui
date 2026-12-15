@@ -6,7 +6,7 @@ export const palette = {cyan:'#59c5d7', pink:'#ee9abd', purple:'#b8a6ef', blue:'
 export const panels = {commands:'CINCO commands', controls:'Control Panel'}
 export type Panel = keyof typeof panels
 const examples = [
-  ['Sequences', 'Load Celery Man', '4d3d3d3', 'Add Oyster', 'Print Oyster smiling', 'Hat wobble', 'Make three Taynes dance backwards'],
+  ['Sequences', 'Load Celery Man', '4d3d3d3', 'Add Oyster', 'Print Oyster smiling', 'Hat wobble', 'Nude Tayne', 'Make three Taynes dance backwards'],
   ['Choreography', 'Raise Celery Man’s left arm and right leg', 'Make Oyster bow', 'Play everyone', 'Pause Tayne', 'Set his speed to half', 'Mirror Oyster'],
   ['Desktop', 'Put Oyster on the left and make him bigger', 'Turn the background purple', 'Scanlines off', 'Volume 20%', 'Music off', 'Clear desktop'],
   ['Script', 'Repeat', 'Next', 'Free play', 'Resume script', 'Restart'],

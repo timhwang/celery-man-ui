@@ -5,6 +5,7 @@ import { Dancers, icons, Notice } from './Dancers'
 import { palette, Panels, type Panel } from './Panels'
 import { commands, type Action } from './commands'
 import { boot, dancers, jump, run, script, titles } from './scene'
+import { TayneFinale } from './TayneFinale'
 import { useAudio } from './useAudio'
 import '@fontsource/jersey-10/latin-400.css'
 import '@fontsource/vt323/latin-400.css'
@@ -60,40 +61,42 @@ function Computer() {
       <Clock/>
     </header>
     <main className="desk" aria-label="CINCO desktop">
-      <nav aria-label="Shortcuts">
-        {dancers.map(id => <Shortcut key={id} icon={icons[id]} onClick={() => send((id === 'celery' && !step ? 'Load ' : 'Add ') + titles[id])}>{titles[id]}</Shortcut>)}
-        <Shortcut icon="document" onClick={() => send('Print ' + titles[scene.active])}>Print</Shortcut>
-        <Shortcut icon="trash" onClick={() => act({kind:'clear'})}>Clear</Shortcut>
-      </nav>
-      <div className="workspace">
-        <div className="screen">
-          {intro ? <Window title="CINCO Identity Generator 2.5" icon="computer" active className="identity" onClose={close}>
-            <MediaFrame scanlines={scene.lines}><IdentityScan aria-label="Computer wireframe face"/></MediaFrame>
-            <div className="login"><span><i/> Paul</span>
-              <Button onClick={() => {
-                if (scene.cue === 'hello') audio.replay()
-                else { audio.unlock(); setScene(s => ({ ...s, cue:'hello', message:boot().message, serial:s.serial+1 })) }
-              }}><PixelIcon name="speaker" size={17}/>{audio.speaking ? 'Speaking…' : 'Play greeting'}</Button>
-            </div>
-          </Window> : <Dancers scene={scene} send={send}/>}
-          {!intro && !overlay && !dancers.some(id => scene.actors[id].visible) &&
-            <Button onClick={() => setPanel('commands')}><PixelIcon name="terminal" size={24}/>Open commands</Button>}
-          <Notice scene={scene} close={close} send={send}/>
-        </div>
-        <Window title="Paul’s Computer" icon="terminal" className="console" active={!intro}>
-          <div className="terminal">
-            <div className="reply" aria-live="polite"><span>{message}</span>
-              {cue && <button className="replay" aria-label="Replay reply" title="Replay reply" onClick={audio.replay}><PixelIcon name="speaker" size={21}/></button>}
-            </div>
-            <form onSubmit={e => { e.preventDefault(); send(text) }}>
-              <span aria-hidden="true">&gt;</span>
-              <input aria-label="CINCO command" autoComplete="off" spellCheck={false} maxLength={280} value={text}
-                placeholder="Type a line or command" onChange={e => setText(e.target.value)}/>
-              <Button type="submit">Run</Button>
-            </form>
+      {overlay === 'finale' ? <TayneFinale/> : <>
+        <nav aria-label="Shortcuts">
+          {dancers.map(id => <Shortcut key={id} icon={icons[id]} onClick={() => send((id === 'celery' && !step ? 'Load ' : 'Add ') + titles[id])}>{titles[id]}</Shortcut>)}
+          <Shortcut icon="document" onClick={() => send('Print ' + titles[scene.active])}>Print</Shortcut>
+          <Shortcut icon="trash" onClick={() => act({kind:'clear'})}>Clear</Shortcut>
+        </nav>
+        <div className="workspace">
+          <div className="screen">
+            {intro ? <Window title="CINCO Identity Generator 2.5" icon="computer" active className="identity" onClose={close}>
+              <MediaFrame scanlines={scene.lines}><IdentityScan aria-label="Computer wireframe face"/></MediaFrame>
+              <div className="login"><span><i/> Paul</span>
+                <Button onClick={() => {
+                  if (scene.cue === 'hello') audio.replay()
+                  else { audio.unlock(); setScene(s => ({ ...s, cue:'hello', message:boot().message, serial:s.serial+1 })) }
+                }}><PixelIcon name="speaker" size={17}/>{audio.speaking ? 'Speaking…' : 'Play greeting'}</Button>
+              </div>
+            </Window> : <Dancers scene={scene} send={send}/>}
+            {!intro && !overlay && !dancers.some(id => scene.actors[id].visible) &&
+              <Button onClick={() => setPanel('commands')}><PixelIcon name="terminal" size={24}/>Open commands</Button>}
+            <Notice scene={scene} close={close} send={send}/>
           </div>
-        </Window>
-      </div>
+          <Window title="Paul’s Computer" icon="terminal" className="console" active={!intro}>
+            <div className="terminal">
+              <div className="reply" aria-live="polite"><span>{message}</span>
+                {cue && <button className="replay" aria-label="Replay reply" title="Replay reply" onClick={audio.replay}><PixelIcon name="speaker" size={21}/></button>}
+              </div>
+              <form onSubmit={e => { e.preventDefault(); send(text) }}>
+                <span aria-hidden="true">&gt;</span>
+                <input aria-label="CINCO command" autoComplete="off" spellCheck={false} maxLength={280} value={text}
+                  placeholder="Type a line or command" onChange={e => setText(e.target.value)}/>
+                <Button type="submit">Run</Button>
+              </form>
+            </div>
+          </Window>
+        </div>
+      </>}
     </main>
     <footer className="cue">
       {!free && <div className="track" aria-hidden="true"><i style={{width:step/script.length*100+'%'}}/></div>}
