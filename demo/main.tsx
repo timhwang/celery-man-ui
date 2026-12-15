@@ -106,7 +106,7 @@ function Hero() {
 
 function Library() {
   return <section className="catalog">
-    <h2><PixelIcon name="folder" size={36}/> Components <span>(18)</span></h2>
+    <h2><PixelIcon name="folder" size={36}/> Components <span>(19)</span></h2>
     <div className="directories">
       {groups.map(group => <div key={group.title}>
         <h3><PixelIcon name={group.icon} size={24}/>{group.title}</h3>
@@ -154,7 +154,7 @@ function App() {
       <Showcase sound={sound} setSound={setSound} scanlines={scanlines} setScanlines={setScanlines}/>
       <Library/>
     </main> : <Docs page={page} key={page}/>}
-    <footer><span>Celery Man UI v0.1.0</span><a href="#about">About</a>
+    <footer><span>Celery Man UI v0.2.0</span><a href="#about">About</a>
       <a href={repo + '/blob/main/LICENSE'}>MIT License</a><a href="https://www.youtube.com/watch?v=a8K6QUPmv8Q">Original sketch ↗</a>
     </footer>
     {search && <Search close={() => setSearch(false)}/>}

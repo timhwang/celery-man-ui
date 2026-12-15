@@ -1,6 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Button, Checkbox, IdentityScan, MediaFrame, PixelIcon, Progress, SequenceList, Slider, StatusBar, Terminal, Window } from '../src'
-import { identities, SequencePlayer } from './SequencePlayer'
+import { SequencePlayer, sequenceNames } from '../src'
+import { PlayerSliders, usePlayerSettings } from '../src/playerSettings'
+
+const identities = [
+  {value: 'celery', label: 'Celery Man', icon: 'celery'},
+  {value: 'oyster', label: 'Oyster', icon: 'oyster'},
+  {value: 'tayne', label: 'Tayne', icon: 'hat', note: 'BETA'}
+] as const
 
 const welcome = ['Good morning, Paul.', 'Celery Man loaded.']
 
@@ -16,6 +23,7 @@ export function Showcase({scanlines, setScanlines, sound, setSound}: {
   const [progress, setProgress] = useState(100)
   const [generation, setGeneration] = useState(0)
   const identity = identities[index]
+  const controls = usePlayerSettings(identity.value)
 
   function log(...message: string[]) {
     setLines(prev => [...prev, ...message].slice(-50))
@@ -34,7 +42,8 @@ export function Showcase({scanlines, setScanlines, sound, setSound}: {
     setScanlines(true)
     setTriple(false)
     setContrast(100)
-    log('Display reset.')
+    controls.reset()
+    log(identity.label + ' settings reset.')
   }
   useEffect(() => {
     if (!generation) return
@@ -81,8 +90,9 @@ export function Showcase({scanlines, setScanlines, sound, setSound}: {
       </Window>
     </div>
     <div className="monitor">
-      {visible ? <SequencePlayer index={index} scanlines={scanlines} sound={sound} setSound={setSound}
-        triple={triple} contrast={contrast} onTriple={() => engage(!triple)} onChange={loadSequence}
+      {visible ? <SequencePlayer sequence={identity.value} scanlines={scanlines} sound={sound} onSoundChange={setSound}
+        triple={triple} contrast={contrast} onTripleChange={engage} onSequenceChange={name => loadSequence(sequenceNames.indexOf(name))}
+        showSliders={false} {...controls.settings} onVolumeChange={value => controls.change('volume', value)}
         onClose={() => {setVisible(false); log('Sequence closed.')}} /> : <Button onClick={() => loadSequence(index)}>
         <PixelIcon name="film" size={24} />Reopen {identity.label}</Button>}
     </div>
@@ -94,12 +104,19 @@ export function Showcase({scanlines, setScanlines, sound, setSound}: {
       </Window>
       <Window title="Control Panel" icon="palette" collapsible className="control-window">
         <div className="settings">
-          <label className="contrast">Contrast <output>{contrast}%</output>
-            <Slider aria-label="Contrast" min={50} max={150} value={contrast} onChange={e => setContrast(+e.target.value)}/>
-          </label>
-          <Checkbox label="Scanlines" checked={scanlines} onChange={e => setScanlines(e.target.checked)}/>
+          <PlayerSliders settings={controls.settings} change={(key, value) => {
+            controls.change(key, value)
+            if (key === 'volume') setSound(value > 0)
+          }}/>
+          <div className="cm-player-sliders">
+            <label>
+              <span>Contrast</span>
+              <Slider aria-label="Contrast" min={50} max={150} value={contrast} onChange={e => setContrast(+e.target.value)}/>
+              <output>{contrast}%</output>
+            </label>
+          </div>
           <div className="control-bottom">
-            <Checkbox label="4d3d3d3" checked={triple} onChange={e => engage(e.target.checked)}/>
+            <Checkbox label="Scanlines" checked={scanlines} onChange={e => setScanlines(e.target.checked)}/>
             <Button onClick={reset}>Reset</Button>
           </div>
         </div>

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Button, Checkbox, Desktop, Dialog, Fieldset, IdentityScan, Input, MediaFrame, PixelIcon, Progress, Radio, Select, SequenceList, Shortcut, Slider, StatusBar, Terminal, Window } from '../src'
+import { Button, Checkbox, Desktop, Dialog, Fieldset, IdentityScan, Input, MediaFrame, PixelIcon, Progress, Radio, Select, SequenceList, SequencePlayer, Shortcut, Slider, StatusBar, Terminal, Window } from '../src'
 
 export function WindowExample() {
   const [open, setOpen] = useState(true)
@@ -131,6 +131,10 @@ export function IdentityScanExample() {
 
 export function PixelIconExample() {
   return <PixelIcon name="celery" size={60} title="Celery" />
+}
+
+export function SequencePlayerExample() {
+  return <SequencePlayer defaultSequence="tayne" />
 }
 
 export function SequenceListExample() {

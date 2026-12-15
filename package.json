@@ -1,6 +1,6 @@
 {
   "name": "celery-man-ui",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Retro desktop React components inspired by the Celery Man sketch.",
   "license": "MIT",
   "repository": {
@@ -10,7 +10,8 @@
   "homepage": "https://timhwang.github.io/celery-man-ui/",
   "type": "module",
   "files": [
-    "dist"
+    "dist",
+    "MEDIA.md"
   ],
   "main": "./dist/index.cjs",
   "module": "./dist/index.mjs",
@@ -35,7 +36,7 @@
   "scripts": {
     "dev": "vite",
     "typecheck": "tsc --noEmit",
-    "build": "tsdown src/index.ts --format esm,cjs --dts --clean --copy src/styles.css",
+    "build": "tsdown",
     "prepare": "npm run build",
     "build:demo": "vite build",
     "preview": "vite preview",
