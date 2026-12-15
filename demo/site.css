@@ -96,7 +96,7 @@ a:hover { text-decoration-thickness: 2px }
 }
 .hero p a { font-weight: 700; text-decoration: none }
 .hero p a:hover { text-decoration: underline }
-.actions { display: flex; justify-content: center; gap: 15px }
+.actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 15px }
 .actions .cm-btn {
   font-size: 16px;
   font-weight: 600;

@@ -551,3 +551,12 @@
   .cm-seq-top .cm-btn:last-of-type { flex: 1 }
   .cm-seq-parts .cm-btn { font-size: 12px; padding-inline: 3px }
 }
+
+.cm-follow { display: flex; align-items: center; gap: 12px; margin: 7px 3px 0; font-weight: bold; white-space: nowrap }
+.cm-follow input { min-width: 0 }
+.cm-follow b { min-width: 43px; color: var(--cm-accent); text-align: right; font-variant-numeric: tabular-nums }
+
+.cm-preset .cm-body { padding: 6px 10px 10px }
+.cm-preset .cm-stage { aspect-ratio: auto; height: min(40dvh,345px); container-type: inline-size }
+.cm-preset .cm-stage svg { height: 100% }
+.cm-preset .cm-routine-buttons { justify-content: flex-end }

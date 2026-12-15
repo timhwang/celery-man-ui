@@ -4,7 +4,7 @@ import * as examples from './examples'
 import source from './examples.tsx?raw'
 
 export const repo = 'https://github.com/timhwang/celery-man-ui'
-const install = 'npm install ' + repo + '/releases/download/v0.4.0/celery-man-ui-0.4.0.tgz'
+const install = 'npm install ' + repo + '/releases/download/v0.5.0/celery-man-ui-0.5.0.tgz'
 const controlledExample = `import { useState } from 'react'
 import { SequencePlayer, Slider } from 'celery-man-ui'
 import 'celery-man-ui/styles.css'
@@ -102,7 +102,7 @@ export function snippet(page: string) {
 function Guide({page}: {page: string}) {
   if (page === 'Installation') return <>
     <h2>Install the package</h2>
-    <p>Run this command in your app. It installs the prebuilt <a href={repo + '/releases/tag/v0.4.0'}>GitHub release</a> with TypeScript declarations. React and React DOM are peer dependencies.</p>
+    <p>Run this command in your app. It installs the prebuilt <a href={repo + '/releases/tag/v0.5.0'}>GitHub release</a> with TypeScript declarations. React and React DOM are peer dependencies.</p>
     <Code label="Shell" text={install}/>
     <h2>Open your first window</h2>
     <p>Import the stylesheet once. Add this example to your app and render <code>&lt;WindowExample /&gt;</code>. In a React Server Components project, put interactive examples in a client component.</p>
@@ -142,6 +142,7 @@ export function Docs({page, sound, setSound}: {page: string; sound: boolean; set
           {Example ? <>
             {page === 'DanceSequencer' && <>
               <p><strong>Add pose</strong> duplicates the current pose. Try <strong>Mirror</strong> on the copy, then <strong>Play</strong>. Each pose takes one beat. Use <strong>Reset pose</strong> or <strong>Remove</strong> to revise the loop.</p>
+              <p><strong>Follow-through</strong> lets the shoulders, elbows and head trail the hips. Set it to zero for exact timing. Choose <strong>Preset</strong> to preview the eight-pose dance before replacing yours.</p>
               <p>Press <strong>4d3d3d3</strong> for the recorded dance. <strong>Edit moves</strong> opens an approximation on a separate timeline and keeps your own dance intact.</p>
               <p>To arrange all three dancers with their recorded moves, open <a href="#figurestage">FigureStage</a>.</p>
             </>}

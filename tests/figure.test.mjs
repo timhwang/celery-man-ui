@@ -50,6 +50,24 @@ test('the standalone sprite reserves its size without embedding sheet bytes in s
   }
 })
 
+test('subframe layers share a sheet and blend in isolation from the backdrop', () => {
+  for (const props of [{ speed: 0.1 }, { reverse: true }, { move: '4d3d3d3', loopLength: 50 }]) {
+    const html = figure(props)
+    assert.equal((html.match(/background-image:var\(--cm-figure-sheet\)/g) ?? []).length, 2)
+    assert.match(html, /isolation:isolate/)
+    assert.match(html, /opacity:0;mix-blend-mode:plus-lighter/)
+    assert.doesNotMatch(html, /base64,/)
+  }
+})
+
+test('static and controlled playback reserve one exact pose regardless of direction or speed', () => {
+  const pose = figure({ frame: 7 })
+  assert.equal(figure({ frame: 7, reverse: true, speed: 0.1 }), pose)
+  assert.equal(figure({ frame: 7, paused: true }), pose)
+  assert.equal(figure({ frame: 7, speed: 0 }), pose)
+  assert.equal(figure({ frame: 7, loopLength: 0 }), figure({ frame: 0 }))
+})
+
 test('a controlled pose uses playback order, clamps out-of-range frames and supports mirroring', () => {
   for (const name of sequenceNames) {
     const { frames } = figureSources[name]

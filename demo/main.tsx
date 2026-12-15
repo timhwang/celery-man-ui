@@ -99,6 +99,7 @@ function Hero() {
     <p>A React component library</p>
     <div className="actions">
       <a className="cm-btn" data-primary href="#window">Browse components <span aria-hidden>→</span></a>
+      <a className="cm-btn" href="./cinco/"><PixelIcon name="film" size={20}/>Reenact the sketch</a>
       <a className="cm-btn" href="#installation"><PixelIcon name="disk" size={20}/>Install</a>
     </div>
   </section>
@@ -154,7 +155,7 @@ function App() {
       <Showcase sound={sound} setSound={setSound} scanlines={scanlines} setScanlines={setScanlines}/>
       <Library/>
     </main> : <Docs page={page} sound={sound} setSound={setSound} key={page}/>}
-    <footer><span>CeleryUI v0.4.0</span>
+    <footer><span>CeleryUI v0.5.0</span>
       <a href={repo + '/blob/main/LICENSE'}>MIT License</a><a href="https://www.youtube.com/watch?v=a8K6QUPmv8Q">Nude Tayne</a>
     </footer>
     {search && <Search close={() => setSearch(false)}/>}

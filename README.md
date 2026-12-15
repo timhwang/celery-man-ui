@@ -2,16 +2,24 @@
 
 Build a retro desktop with 24 React components. Pose Celery Man, Oyster, and Tayne, choreograph a loop, or play the recorded dances with music.
 
-[Make a dance](https://timhwang.github.io/celery-man-ui/#dancesequencer) · [Arrange the figures](https://timhwang.github.io/celery-man-ui/#figurestage) · [Explore the desktop](https://timhwang.github.io/celery-man-ui/) · [Get v0.4.0](https://github.com/timhwang/celery-man-ui/releases/tag/v0.4.0)
+[Reenact the sketch](https://timhwang.github.io/celery-man-ui/cinco/) · [Make a dance](https://timhwang.github.io/celery-man-ui/#dancesequencer) · [Arrange the figures](https://timhwang.github.io/celery-man-ui/#figurestage) · [Explore the desktop](https://timhwang.github.io/celery-man-ui/) · [Get v0.5.0](https://github.com/timhwang/celery-man-ui/releases/tag/v0.5.0)
 
 This unofficial fan project takes its visual cues from Tim and Eric’s [Celery Man sketch](https://www.youtube.com/watch?v=a8K6QUPmv8Q). The interactive showcase was inspired by [Evangelion UI](https://www.ff.bio/ui/evangelion).
+
+## CINCO
+
+[Take Paul’s seat](https://timhwang.github.io/celery-man-ui/cinco/) to play the scene. Press **Play greeting** to hear the computer. Read the italic line with your desktop voice controller, enter it in the terminal, or use the right arrow. The left arrow goes back one cue.
+
+Improvise between lines or switch to **Free play**. Try “Make three Taynes dance backwards”, “Raise Celery Man’s left arm and right leg”, or “Put Oyster on the left and turn the background purple”. **Commands** lists examples and **Controls** opens the sliders. The scene keeps your place while you experiment.
+
+“Print Oyster smiling” opens your browser’s print dialog with just the photograph. Choose a printer or save a PDF there. **Preview** shows the photo and **Print photo…** retries the request if your browser suppresses the dialog.
 
 ## Install
 
 Use matching versions of React and React DOM, either 18 or 19. Install the prebuilt package from GitHub Releases.
 
 ```sh
-npm install https://github.com/timhwang/celery-man-ui/releases/download/v0.4.0/celery-man-ui-0.4.0.tgz
+npm install https://github.com/timhwang/celery-man-ui/releases/download/v0.5.0/celery-man-ui-0.5.0.tgz
 ```
 
 The package includes ES modules, CommonJS, and TypeScript declarations. Import the stylesheet once in your app.
@@ -35,7 +43,9 @@ Choose a dancer and select a pose in the filmstrip. Drag a hand or foot to bend 
 
 **Add pose** duplicates the selected pose. Try **Mirror** on the copy, then press **Play**. Each pose takes one beat. Adjust the tempo from 40 to 240 BPM. Use **Reset pose** or **Remove** to revise the sequence.
 
-Each dancer starts with a short routine. Supply `defaultRoutine` to initialize your own, `onRoutineChange` to receive edits, and `storageKey` to save changes in local storage. Omit the key for in-memory editing. The **Routine** dialog exports and imports JSON. Importing replaces the routine for its dancer.
+Each dancer starts with an eight-pose routine. Choose **Preset** to preview it before replacing an existing dance. **Undo** restores your previous routine. **Follow-through** delays the torso, arms and head slightly behind the hips. It starts at 65%. Set it to zero to keep every joint on the beat.
+
+Supply `defaultRoutine` to initialize your own, `onRoutineChange` to receive edits, and `storageKey` to save changes in local storage. Omit the key for in-memory editing. The **Routine** dialog exports and imports JSON. Importing replaces the routine for its dancer.
 
 ### Celery Man’s 4d3d3d3
 
@@ -61,7 +71,9 @@ Left and right follow the viewer’s screen. Arms and thighs start at zero degre
 
 ## RoutinePlayer
 
-A `Routine` contains the dancer’s `name`, integer `bpm`, and 1–32 complete `poses`. Use `parseRoutine(json)` to validate an exported routine. Pass a fractional `beat` for precise control, or omit it to loop through the poses.
+A `Routine` contains the dancer’s `name`, integer `bpm`, and 1–32 complete `poses`. Use `parseRoutine(json)` to validate an exported routine. Pass a fractional `beat` for precise control over the authored poses, or omit it to loop with the routine’s optional `followThrough` value (0 to 1). Saved routines without this field still load.
+
+`starterRoutine(name)` gives you a fresh copy of the choreography. `samplePlayback(routine, beat)` reproduces the moving player's follow-through. `sampleRoutine(routine, beat)` interpolates through the original keyframes, preserving velocity across beats and the loop boundary. Use `sampleRoutine(routine, beat, 'ease')` for the previous stop at each beat.
 
 ```tsx
 import { RoutinePlayer, engage4d3d3d3 } from 'celery-man-ui'
@@ -85,7 +97,7 @@ FigureStage uses transparent cutouts from the recorded dances. To move individua
 
 ## DanceFigure
 
-Use [DanceFigure](https://timhwang.github.io/celery-man-ui/#dancefigure) for a single dancer without the stage controls. Set the width to scale the figure proportionally.
+Use [DanceFigure](https://timhwang.github.io/celery-man-ui/#dancefigure) for a single dancer without the stage controls. Set the width to scale the figure proportionally. Supported browsers blend adjacent frames during playback. Pausing or setting a frame shows the nearest original pose.
 
 ```tsx
 import { DanceFigure } from 'celery-man-ui'

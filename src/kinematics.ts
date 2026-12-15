@@ -73,18 +73,36 @@ export function solveLimb(
   }
 }
 
-/** Ease between keyframes. Only upper bones can cross the ±180° seam. */
-export function interpolatePose(a: Pose, b: Pose, t: number): Pose {
+// For equal beat spacing, the harmonic mean gives a shared, shape-preserving
+// velocity. Only channels that hold or change direction stop at a keyframe.
+function tangent(incoming: number, outgoing: number) {
+  return incoming * outgoing > 0 ? 2 * incoming * outgoing / (incoming + outgoing) : 0
+}
+
+/** Ease between two poses. Supply adjacent poses to carry velocity through each endpoint. */
+export function interpolatePose(a: Pose, b: Pose, t: number, before: Pose = a, after: Pose = b): Pose {
   if (!(t > 0)) return a
   if (t >= 1) return b
   const progress = t * t * (3 - 2 * t)
-  const mix = (key: keyof Pose) => a[key] + (b[key] - a[key]) * progress
-  const turn = (key: Limb) => wrap(a[key] + wrap(b[key] - a[key]) * progress)
+  const startWeight = t * (1 - t) * (1 - t)
+  const endWeight = t * t * (1 - t)
+  function mix(key: keyof Pose) {
+    // Only upper bones can cross the ±180° seam. Unwrap all three successive
+    // steps so the tangent on either side of that seam uses the same velocity.
+    const circular = key in joints
+    const step = (from: Pose, to: Pose) => circular ? wrap(to[key] - from[key]) : to[key] - from[key]
+    const delta = step(a, b)
+    if (delta === 0) return a[key]
+    const start = tangent(step(before, a), delta)
+    const end = tangent(delta, step(b, after))
+    const value = a[key] + delta * progress + start * startWeight - end * endWeight
+    return circular ? wrap(value) : value
+  }
   return {
     shift: mix('shift'), lift: mix('lift'), lean: mix('lean'), head: mix('head'),
-    leftArm: turn('leftArm'), leftElbow: mix('leftElbow'),
-    rightArm: turn('rightArm'), rightElbow: mix('rightElbow'),
-    leftLeg: turn('leftLeg'), leftKnee: mix('leftKnee'),
-    rightLeg: turn('rightLeg'), rightKnee: mix('rightKnee'),
+    leftArm: mix('leftArm'), leftElbow: mix('leftElbow'),
+    rightArm: mix('rightArm'), rightElbow: mix('rightElbow'),
+    leftLeg: mix('leftLeg'), leftKnee: mix('leftKnee'),
+    rightLeg: mix('rightLeg'), rightKnee: mix('rightKnee'),
   }
 }

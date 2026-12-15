@@ -2,9 +2,10 @@ import { memo, useEffect, useRef, useState } from 'react'
 import { Button, Dialog, Slider, Window } from './components'
 import { PixelIcon } from './PixelIcon'
 import { DanceFigure } from './DanceFigure'
-import { RiggedFigure, rigGeometry, useBeats, type RigPart } from './RiggedFigure'
+import { RiggedFigure, RoutinePlayer, rigGeometry, useBeats, type RigPart } from './RiggedFigure'
 import { chain, type Pose, type Limb } from './kinematics'
-import { mirrorPose, neutralPose, parseRoutine, sampleRoutine, type Routine } from './routine'
+import { mirrorPose, neutralPose, parseRoutine, type Routine } from './routine'
+import { defaultFollowThrough, samplePlayback } from './playback'
 import { engage4d3d3d3, starterRoutine } from './choreography'
 import { sequenceNames, sequenceSources, type SequenceName } from './sequenceSources'
 
@@ -91,6 +92,7 @@ export function DanceSequencer({ className, defaultRoutine, storageKey, onRoutin
   const [playing, setPlaying] = useState(false)
   const [recording, setRecording] = useState(false)
   const [dialog, setDialog] = useState(false)
+  const [preview, setPreview] = useState<Routine>()
   const [sound, setSound] = useState(false)
   const [error, setError] = useState('')
   const [savedKey, setSavedKey] = useState<string>()
@@ -103,7 +105,8 @@ export function DanceSequencer({ className, defaultRoutine, storageKey, onRoutin
   const beat = useBeats(playing && !recording, bpm, index, true)
   const active = playing && !recording ? Math.floor(beat) % poses.length : index
   const pose = poses[index]
-  const shown = playing ? sampleRoutine(routine, beat) : pose
+  const shown = playing ? samplePlayback(routine, beat) : pose
+  const follow = Math.round(100 * (routine.followThrough ?? defaultFollowThrough))
   const displayedName = recording ? 'celery' : name
 
   useEffect(() => {
@@ -201,6 +204,11 @@ export function DanceSequencer({ className, defaultRoutine, storageKey, onRoutin
     else setPlaying(!playing)
   }
   function remember() { setUndo({ library, selection }) }
+  function timing(patch: Partial<Pick<Routine, 'bpm' | 'followThrough'>>) {
+    const next = { ...routine, ...patch }
+    setLibrary({ ...library, [slot]: next })
+    onRoutineChange?.(next)
+  }
 
   return <Window active icon="film" title="CINCO Dance Sequencer" className={`cm-sequencer ${className ?? ''}`}>
     <div className="cm-seq-top">
@@ -277,16 +285,31 @@ export function DanceSequencer({ className, defaultRoutine, storageKey, onRoutin
       <Button primary onClick={transport}>{playing ? 'Pause' : 'Play'}</Button>
       {!recording && <>
         <label><Slider aria-label="Tempo" min={40} max={240} value={bpm} onPointerDown={remember} onKeyDown={remember}
-          onChange={e => {
-            const next = { ...routine, bpm: e.target.valueAsNumber }
-            setLibrary({ ...library, [slot]: next }); onRoutineChange?.(next)
-          }}/><b>{bpm} BPM</b></label>
+          onChange={e => timing({ bpm: e.target.valueAsNumber })}/><b>{bpm} BPM</b></label>
+        {slot !== 'special' && <Button title="Preview the starter dance" onClick={() => {
+          choose(slot, active)
+          setPreview(starterRoutine(name))
+        }}>Preset</Button>}
         {slot === 'special'
           ? <Button onClick={() => commit(engage4d3d3d3(), 0)}>Restore</Button>
           : <Button onClick={() => commit({ name, bpm, poses: [{ ...neutralPose }] }, 0)}>New</Button>}
         <Button onClick={() => { choose(slot, active); setDialog(true) }}><PixelIcon name="disk" size={17}/>Routine</Button>
       </>}
     </div>
+    {!recording && <label className="cm-follow" title="Let shoulders, elbows and head trail the hips">
+      Follow-through
+      <Slider aria-label="Follow-through" aria-valuetext={follow + '%'} min={0} max={100} value={follow}
+        onPointerDown={remember} onKeyDown={remember} onChange={e => timing({ followThrough: e.target.valueAsNumber / 100 })}/>
+      <b>{follow}%</b>
+    </label>}
+    {preview && <Dialog open title={titles[name] + ' • Preset'} className="cm-preset" onClose={() => setPreview(undefined)}>
+      <div className="cm-stage" data-backdrop="cinco"><RoutinePlayer routine={preview}/></div>
+      <p>Use this eight-pose dance in place of your current routine? Choose Undo to switch back.</p>
+      <div className="cm-routine-buttons">
+        <Button onClick={() => setPreview(undefined)}>Cancel</Button>
+        <Button primary onClick={() => { commit(preview, 0); setPreview(undefined) }}>Use preset</Button>
+      </div>
+    </Dialog>}
     {dialog && <RoutineDialog value={routine} close={() => setDialog(false)} load={next => commit(next, 0, next.name)}/>}
     {error && <div role="alert">{error}</div>}
   </Window>

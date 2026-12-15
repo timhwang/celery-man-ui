@@ -1,7 +1,7 @@
 import { interpolatePose, type Pose } from './kinematics'
 import type { SequenceName } from './sequenceSources'
 
-export type Routine = { name: SequenceName; bpm: number; poses: Pose[] }
+export type Routine = { name: SequenceName; bpm: number; poses: Pose[]; followThrough?: number }
 
 export const neutralPose: Pose = {
   head: 0, lean: 0, shift: 0, lift: 0,
@@ -9,13 +9,16 @@ export const neutralPose: Pose = {
   leftLeg: 14, leftKnee: -10, rightLeg: -14, rightKnee: 10,
 }
 
-/** One keyframe per beat. Fractional beats ease into the next pose, including across the loop. */
-export function sampleRoutine({ poses }: Routine, beat: number): Pose {
+/** One keyframe per beat. Smooth motion carries velocity across beats and the
+ * loop boundary. Choose 'ease' to come to rest on every beat. */
+export function sampleRoutine({ poses }: Routine, beat: number, mode: 'smooth' | 'ease' = 'smooth'): Pose {
   const count = poses.length
   if (count < 2 || !Number.isFinite(beat)) return poses[0] ?? neutralPose
   const whole = Math.floor(beat)
   const index = ((whole % count) + count) % count
-  return interpolatePose(poses[index], poses[(index + 1) % count], beat - whole)
+  const a = poses[index], b = poses[(index + 1) % count]
+  if (mode === 'ease') return interpolatePose(a, b, beat - whole)
+  return interpolatePose(a, b, beat - whole, poses[(index + count - 1) % count], poses[(index + 2) % count])
 }
 
 // Keep signed zero intact so a straight limb remembers its bend after reflection.
@@ -64,7 +67,7 @@ export function parseRoutine(json: string): Routine {
     throw new Error('Invalid JSON. Paste a complete dance routine.')
   }
   if (!isRecord(data)) throw new Error('A routine needs a name, bpm and poses.')
-  const { name, bpm, poses } = data
+  const { name, bpm, poses, followThrough } = data
   if (name !== 'celery' && name !== 'oyster' && name !== 'tayne') {
     throw new Error('Set the dancer name to celery, oyster or tayne.')
   }
@@ -74,5 +77,12 @@ export function parseRoutine(json: string): Routine {
   if (!Array.isArray(poses) || poses.length < 1 || poses.length > 32) {
     throw new Error('Include 1 to 32 poses in the routine.')
   }
-  return { name, bpm, poses: poses.map(readPose) }
+  const routine: Routine = { name, bpm, poses: poses.map(readPose) }
+  if (followThrough !== undefined) {
+    if (typeof followThrough !== 'number' || !Number.isFinite(followThrough) || followThrough < 0 || followThrough > 1) {
+      throw new Error('Set followThrough to a number between 0 and 1.')
+    }
+    routine.followThrough = followThrough
+  }
+  return routine
 }

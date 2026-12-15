@@ -1,6 +1,7 @@
 import { memo, useEffect, useId, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
 import { chain, solveLimb, type Pose, type RigGeometry, type Limb, type Point } from './kinematics'
 import { neutralPose, sampleRoutine, type Routine } from './routine'
+import { samplePlayback } from './playback'
 import type { SequenceName } from './sequenceSources'
 import celery from '../media/rigs/celery.webp'
 import oyster from '../media/rigs/oyster.webp'
@@ -178,5 +179,5 @@ export function RoutinePlayer({ routine, paused, beat, ...props }: RoutinePlayer
     return () => preference?.removeEventListener('change', sync)
   }, [])
   const live = useBeats(beat === undefined && !(paused ?? reduce), routine.bpm, 0)
-  return <RiggedFigure {...props} name={routine.name} pose={sampleRoutine(routine, beat ?? live)}/>
+  return <RiggedFigure {...props} name={routine.name} pose={beat === undefined ? samplePlayback(routine, live) : sampleRoutine(routine, beat)}/>
 }
