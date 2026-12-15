@@ -185,6 +185,7 @@ export function run(prev: Scene, text: string, actions: Action[] = []): Scene {
       case 'finale': return replayTo(s,script.length)
       case 'restart': return replayTo(s,0)
       case 'reset': return replayTo(s,s.step)
+      case 'previous': return s.step ? jump(prev,s.step-1) : prev
       case 'next': s.free=false;advance(s);break
       case 'script': s.free=false;s.message='Script resumed.';break
       case 'freestyle': s.free=true;s.overlay=undefined;s.message='Free play. What would you like to try?';break

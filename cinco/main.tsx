@@ -4,7 +4,7 @@ import { Button, Desktop, IdentityScan, MediaFrame, PixelIcon, Shortcut, Window 
 import { Dancers, icons, Notice } from './Dancers'
 import { palette, Panels, type Panel } from './Panels'
 import { commands, type Action } from './commands'
-import { boot, dancers, jump, run, script, titles } from './scene'
+import { boot, dancers, run, script, titles } from './scene'
 import { TayneFinale } from './TayneFinale'
 import { useAudio } from './useAudio'
 import '@fontsource/jersey-10/latin-400.css'
@@ -105,13 +105,8 @@ function Computer() {
         <em>{line}</em>
         {error && <div className="error" role="alert">{error}</div>}
       </div>
-      <div className="buttons">
-        {!free && <button aria-label="Previous cue" title="Previous cue" disabled={!step}
-          onClick={() => {audio.unlock(); setScene(s => jump(s,s.step-1))}}>←</button>}
-        {free ? <button className="perform" onClick={() => act({kind:'script'})}>Resume script</button>
-          : next ? <button className="perform" aria-label="Next cue" title={next.overlay === 'printer' ? 'Next cue • Opens print dialog' : 'Next cue'} onClick={() => send(next.line)}>→</button>
-          : <button className="perform" onClick={() => act({kind:'restart'})}>Play again</button>}
-      </div>
+      {free && <button className="perform" onClick={() => act({kind:'script'})}>Resume script</button>}
+      {!free && !next && <button className="perform" onClick={() => act({kind:'restart'})}>Play again</button>}
     </footer>
     {panel && <Panels panel={panel} close={() => setPanel(undefined)} send={send} scene={scene}
       act={action => { if (action.kind === 'print') setPanel(undefined); act(action) }}/>}

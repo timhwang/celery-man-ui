@@ -160,3 +160,18 @@ test('the final line replaces improvised windows and rewinding restores the corr
   assert.equal(say(back, 'next').overlay, 'finale')
   assert.equal(say(finale, 'restart').overlay, 'intro')
 })
+
+test('previous and next navigate the script without triggering another print job', () => {
+  const first = boot()
+  assert.equal(say(first, 'previous'), first)
+  const second = say(first, 'next')
+  assert.equal(second.step, 1)
+  assert.equal(say(second, 'previous cue').step, 0)
+  assert.equal(say(second, 'go back one line').step, 0)
+  const rewind = say(jump(first, 5), 'previous')
+  assert.equal(rewind.step, 4)
+  assert.equal(rewind.overlay, 'printer')
+  assert.equal(rewind.printRequest, undefined)
+  assert.equal(say(rewind, 'next').step, 5)
+  assert.equal(say(jump(first, 17), 'previous').step, 16)
+})

@@ -3,7 +3,7 @@ export type Action = {
   kind: 'load' | 'add' | 'focus' | 'close' | 'print' | 'mirror' | 'reverse' | 'pause' | 'play'
     | 'wobble' | 'flar' | 'special' | 'triple' | 'solo' | 'dance' | 'music' | 'volume' | 'speed'
     | 'size' | 'move' | 'color' | 'scanlines' | 'tile' | 'clear' | 'reset' | 'help' | 'repeat'
-    | 'next' | 'restart' | 'freestyle' | 'script' | 'answer' | 'ignore' | 'error' | 'pose' | 'reveal' | 'finale'
+    | 'next' | 'previous' | 'restart' | 'freestyle' | 'script' | 'answer' | 'ignore' | 'error' | 'pose' | 'reveal' | 'finale'
   who?: Dancer | 'all'
   value?: string
   amount?: number
@@ -35,6 +35,7 @@ const globalCommands: [RegExp, Action['kind']][] = [
   [/\b(?:free ?style|free ?play|improv(?:ise)?|off script)\b/, 'freestyle'],
   [/\b(?:script(?:ed)?|follow along|back to the sketch|rehearse)\b/, 'script'],
   [/\b(?:repeat|say (?:it|that) again|come again|what did you say)\b/, 'repeat'],
+  [/^(?:previous|go back|back)(?: (?:one )?(?:line|cue|step))?$/, 'previous'],
   [/\b(?:next|skip|continue the sketch)\b/, 'next'],
   [/\b(?:ignore|decline|reject|hang up|voicemail|not now|dont answer|hold my calls|get it later)\b/, 'ignore'],
   [/\b(?:answer|pick up|take the call)\b/, 'answer'],

@@ -9,7 +9,7 @@ const examples = [
   ['Sequences', 'Load Celery Man', '4d3d3d3', 'Add Oyster', 'Print Oyster smiling', 'Hat wobble', 'Nude Tayne', 'Make three Taynes dance backwards'],
   ['Choreography', 'Raise Celery Man’s left arm and right leg', 'Make Oyster bow', 'Play everyone', 'Pause Tayne', 'Set his speed to half', 'Mirror Oyster'],
   ['Desktop', 'Put Oyster on the left and make him bigger', 'Turn the background purple', 'Scanlines off', 'Volume 20%', 'Music off', 'Clear desktop'],
-  ['Script', 'Repeat', 'Next', 'Free play', 'Resume script', 'Restart'],
+  ['Script', 'Repeat', 'Previous', 'Next', 'Free play', 'Resume script', 'Restart'],
 ]
 
 type Operate = (action: Action) => void

@@ -94,15 +94,11 @@ button { cursor:pointer }
 .track i { display:block; background:#76f0d8; height:100%; transition:width .4s }
 .count { font:20px/1 var(--cm-mono); color:#85ffe6; letter-spacing:1.25px; margin-bottom:7px }
 .cue em { font:italic 300 clamp(24px,2.35vw,40px)/1.18 Georgia,'Times New Roman',serif; color:#f6f4ed }
-.buttons { display:flex; gap:8px; align-items:center }
-.buttons button {
-  background:none; border:1px solid #72798e; color:#f5f5fb; padding:0 15px; height:41px;
-  display:flex; align-items:center; justify-content:center; gap:8px; white-space:nowrap; font-size:15px; font-weight:500;
+.cue .perform {
+  margin-left:auto; padding:0 15px; height:41px; white-space:nowrap; border:1px solid #84edd9;
+  background:#84edd9; color:#0a1735; font-size:15px; font-weight:bold;
 }
-.buttons button:disabled { opacity:.4; cursor:default }
-.buttons button[aria-label] { width:51px; height:43px; font:24px/1 Arial, sans-serif }
-.buttons .perform { background:#84edd9; border-color:#84edd9; color:#0a1735; font-weight:bold }
-.buttons button:enabled:hover { background:white; color:#101326 }
+.cue .perform:hover { background:white; color:#101326 }
 .panel { width:min(510px,94vw) }
 .panel .cm-body { padding:8px 12px; font-size:15px; line-height:1.4 }
 .panel p { margin:5px 0 13px }
@@ -130,7 +126,6 @@ button { cursor:pointer }
   .console { margin-left:0; width:91% }
   .identity { width:92%; margin-left:8% }
   .menu :is(button,a,time) { padding-inline:9px }
-  .buttons { margin-left:auto }
 }
 @media (max-width:760px) {
   .cinco { grid-template-rows:auto minmax(470px,1fr) auto }
@@ -152,9 +147,7 @@ button { cursor:pointer }
   .cue { padding:16px 15px 18px; gap:12px; flex-wrap:wrap }
   .prompt { flex:1 1 290px }
   .cue em { font-size:clamp(22px,5.9vw,29px) }
-  .buttons { gap:6px }
-  .buttons button[aria-label] { width:44px; height:41px }
-  .buttons button { padding-inline:12px; height:39px; font-size:14px }
+  .cue .perform { padding-inline:12px; height:39px; font-size:14px }
   .count { font-size:18px }
   .monitors { gap:4px }
   .monitors:not([data-count="1"]) .cm-bar-icon, .monitors:not([data-count="1"]) .transport b { display:none }
@@ -171,13 +164,13 @@ button { cursor:pointer }
 @media (max-width:425px) {
   .menu a svg { display:none }
   .menu :is(button,a) { padding-inline:5px; font-size:13px }
-  .buttons button { padding-inline:9px; gap:4px }
+  .cue .perform { padding-inline:9px }
   .desk { padding-inline:7px }
   .cinco { grid-template-rows:auto minmax(480px,1fr) auto }
 }
 @media (max-width:350px) {
   .menu :is(button,a) { padding-inline:3px; font-size:12px }
-  .buttons button { padding-inline:6px; font-size:13px }
+  .cue .perform { padding-inline:6px; font-size:13px }
   .desk nav .cm-shortcut { font-size:12px }
 }
 @media (prefers-reduced-motion:reduce) {
