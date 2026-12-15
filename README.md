@@ -12,7 +12,9 @@ This unofficial fan project takes its visual cues from Tim and Eric’s [Celery 
 
 Improvise between lines or switch to **Free play**. Try “Make three Taynes dance backwards”, “Raise Celery Man’s left arm and right leg”, or “Put Oyster on the left and turn the background purple”. **Commands** lists examples and **Controls** opens the sliders. The scene keeps your place while you experiment.
 
-“Print Oyster smiling” opens your browser’s print dialog with just the photograph. Choose a printer or save a PDF there. **Preview** shows the photo and **Print photo…** retries the request if your browser suppresses the dialog.
+“Print Oyster smiling” opens your browser’s print dialog with just the photograph. Check the destination, then tell Skydive “Print” or select **Print** yourself. **Cancel** also lets you continue with “Computer?” in the script. **Preview** shows the photo and **Print photo…** retries the request if your browser suppresses the dialog.
+
+The Tayne archive scene is scripted dialogue. It ends with **ARCHIVAL FOOTAGE MISSING**. If voice control stalls, select **Continue scene** or enter “Continue scene” in the terminal for each line, then confirm with **Yes**.
 
 ## Install
 

@@ -52,7 +52,7 @@ export const script: Line[] = [
     act:s=>{ Object.assign(show(s,'celery',true),{special:true,paused:false,pose:undefined,copies:1}) } },
   { line:'Add sequence Oyster.', typed:true, matches:/^(?:(?:computer |please )*(?:add|play|load|show|open|start) (?:up |the |sequence |an )*)?(?:oyster|oysters|oister|oy ster)(?: sequence)?(?: please)?$/, response:'Add sequence Oyster.', cue:'oyster',
     act:s=>{ show(s,'oyster');s.actors.oyster={...fresh(),visible:true} } },
-  { line:'Uh, give me a printout of Oyster smiling.', matches:/^(?!.*\b(?:celery|tayne|tane|tain|cancel|dont|don t|not|never|stop|no)\b).*\bprint(?: ?out)?\b|^oyster smiling$/, response:'Okay. Printing Oyster.', cue:'print',overlay:'printer',act:s=>{s.active='oyster'} },
+  { line:'Uh, give me a printout of Oyster smiling.', matches:/^(?!.*\b(?:celery|tayne|tane|tain|cancel|dont|don t|not|never|stop|no|skip|avoid|disable)\b).*\bprint(?: ?out)?\b|^oyster smiling$/, response:'Okay. Printing Oyster.', cue:'print',overlay:'printer',act:s=>{s.active='oyster'} },
   { line:'Computer?', matches:/^(?:hey |excuse me )?computer$/, response:'Yes?', cue:'yes' },
   { line:'Do we have any, uh, new sequences?', matches:/new sequence|anything new|what else|beta sequence|any other sequence/, response:'I have a beta sequence I’ve been working on. Would you like to see it?', cue:'beta',overlay:'beta' },
   { line:'All right.', matches:/^(?:all ?right|ok|okay|yeah|yep|yes|sure|go ahead|show me|let s see it|load tayne|tayne)(?: please)?$/, response:'Hey, Paul. I’m Tayne, your latest dancer. I can’t wait to entertain you.', cue:'tayne',overlay:'invite',
@@ -129,7 +129,14 @@ function improvise(s: Scene, a: Action) {
     case 'ignore': case 'answer': s.overlay=undefined;s.message=a.kind==='answer'?'Line one connected.':'Call on hold.';return
     case 'reveal': missingTayne(s);s.overlay='missing';s.cue='reveal';s.message='Okay.';return
     case 'error': s.overlay='crash';s.message='ERROR. BETA TAYNE. IMPROPER CODING.';return
-    case 'print': s.active=names[0];s.overlay='printer';s.message='Printing '+label+'.';s.cue=s.active==='oyster'?'print':undefined;s.printRequest=s.serial;return
+    case 'print':
+      if (!s.free && target === 'oyster' && script[s.step]?.cue === 'print') advance(s)
+      else {
+        s.active=names[0];s.overlay='printer';s.message='Printing '+label+'.'
+        s.cue=s.active==='oyster'?'print':undefined
+      }
+      s.printRequest=s.serial
+      return
   }
   for (const name of names) {
     const actor=s.actors[name]
@@ -170,6 +177,8 @@ function improvise(s: Scene, a: Action) {
 }
 
 export function run(prev: Scene, text: string, actions: Action[] = []): Scene {
+  // A spoken confirmation intended for the system dialog can land back in the terminal.
+  if (prev.overlay === 'printer' && prev.printRequest !== undefined && /^(?:please )?print(?: please)?$/.test(normalize(text))) return prev
   const s = nextScene(prev,text)
   if (!s.free && matchesLine(s.step,text)) {
     advance(s)

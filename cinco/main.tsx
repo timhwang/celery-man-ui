@@ -12,6 +12,8 @@ import '@fontsource/vt323/latin-400.css'
 import '../src/styles.css'
 import './os.css'
 
+const printHint = 'When the print dialog opens, check the printer. Tell Skydive “Print” or choose Cancel.'
+
 function Clock() {
   const [time, setTime] = useState(new Date())
   useEffect(() => {
@@ -25,6 +27,7 @@ function Computer() {
   const [scene, setScene] = useState(boot)
   const [panel, setPanel] = useState<Panel>()
   const [text, setText] = useState('')
+  const [returnedPrint, setReturnedPrint] = useState<number>()
   const audio = useAudio(scene)
   function send(input: string) {
     const line = input.trim()
@@ -41,6 +44,9 @@ function Computer() {
   const { step, free, overlay, message, cue } = scene
   const next = script[step]
   const intro = overlay === 'intro'
+  const printing = overlay === 'printer' && scene.printRequest !== undefined && scene.printRequest !== returnedPrint
+  const promptedCue = free || printing ? undefined : next?.cue
+  const archiveLine = promptedCue === 'repeat' || promptedCue === 'warning'
   const error = audio.error
   const close = () => setScene(s => ({...s,overlay:undefined,printRequest:undefined}))
   const line = free ? 'What would you like to try, Paul?' : next?.line ?? 'We have important work to do.'
@@ -80,7 +86,7 @@ function Computer() {
             </Window> : <Dancers scene={scene} send={send}/>}
             {!intro && !overlay && !dancers.some(id => scene.actors[id].visible) &&
               <Button onClick={() => setPanel('commands')}><PixelIcon name="terminal" size={24}/>Open commands</Button>}
-            <Notice scene={scene} close={close} send={send}/>
+            <Notice scene={scene} close={close} send={send} onPrintReturn={setReturnedPrint}/>
           </div>
           <Window title="Paul’s Computer" icon="terminal" className="console" active={!intro}>
             <div className="terminal">
@@ -101,10 +107,13 @@ function Computer() {
     <footer className="cue">
       {!free && <div className="track" aria-hidden="true"><i style={{width:step/script.length*100+'%'}}/></div>}
       <div className="prompt" aria-live="polite" aria-atomic="true">
-        <div className="count">{heading}</div>
-        <em>{line}</em>
+        <div className="count">{printing ? 'Print Manager' : heading}</div>
+        <em>{printing ? printHint : line}</em>
+        {promptedCue === 'print' && <div className="stage-note">{printHint}</div>}
+        {(archiveLine || promptedCue === 'reveal') && <div className="stage-note">Scripted dialogue only. No image is generated.</div>}
         {error && <div className="error" role="alert">{error}</div>}
       </div>
+      {archiveLine && <button className="perform" onClick={() => send('Continue scene')}>Continue scene</button>}
       {free && <button className="perform" onClick={() => act({kind:'script'})}>Resume script</button>}
       {!free && !next && <button className="perform" onClick={() => act({kind:'restart'})}>Play again</button>}
     </footer>

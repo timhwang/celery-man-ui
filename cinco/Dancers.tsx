@@ -70,10 +70,12 @@ export function Dancers({ scene, send }: {scene: Scene; send: (text: string) => 
   </div>
 }
 
-export function Notice({ scene, close, send }: {scene: Scene; close: () => void; send: (text: string) => void}) {
+export function Notice({ scene, close, send, onPrintReturn }: {
+  scene: Scene; close: () => void; send: (text: string) => void; onPrintReturn: (id: number) => void
+}) {
   const kind = scene.overlay
   if (!kind || kind === 'intro' || kind === 'finale') return null
-  if (kind === 'printer') return <Printer name={scene.active} request={scene.printRequest} close={close}/>
+  if (kind === 'printer') return <Printer name={scene.active} request={scene.printRequest} close={close} onReturn={onPrintReturn}/>
   const title = {
     phone:'Incoming call', invite:'New sequence', warning:'Warning',
     beta:'Sequence found', repeat:'Voice recognition', crash:'System error', missing:'Nude Tayne',

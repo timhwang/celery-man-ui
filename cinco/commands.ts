@@ -36,7 +36,7 @@ const globalCommands: [RegExp, Action['kind']][] = [
   [/\b(?:script(?:ed)?|follow along|back to the sketch|rehearse)\b/, 'script'],
   [/\b(?:repeat|say (?:it|that) again|come again|what did you say)\b/, 'repeat'],
   [/^(?:previous|go back|back)(?: (?:one )?(?:line|cue|step))?$/, 'previous'],
-  [/\b(?:next|skip|continue the sketch)\b/, 'next'],
+  [/\b(?:next|skip|continue (?:the )?(?:scene|sketch))\b/, 'next'],
   [/\b(?:ignore|decline|reject|hang up|voicemail|not now|dont answer|hold my calls|get it later)\b/, 'ignore'],
   [/\b(?:answer|pick up|take the call)\b/, 'answer'],
   [/\b(?:important work|work to do|tayne finale|multiply tayne windows)\b/, 'finale'],

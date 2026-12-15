@@ -94,6 +94,7 @@ button { cursor:pointer }
 .track i { display:block; background:#76f0d8; height:100%; transition:width .4s }
 .count { font:20px/1 var(--cm-mono); color:#85ffe6; letter-spacing:1.25px; margin-bottom:7px }
 .cue em { font:italic 300 clamp(24px,2.35vw,40px)/1.18 Georgia,'Times New Roman',serif; color:#f6f4ed }
+.stage-note { margin-top:7px; font:15px/1.35 system-ui,sans-serif; color:#c1cbe3 }
 .cue .perform {
   margin-left:auto; padding:0 15px; height:41px; white-space:nowrap; border:1px solid #84edd9;
   background:#84edd9; color:#0a1735; font-size:15px; font-weight:bold;

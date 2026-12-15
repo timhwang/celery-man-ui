@@ -113,7 +113,7 @@ test('print jobs are issued only for a fresh print request, never by rewinding o
   assert.equal(say(before, 'next').printRequest, undefined)
   assert.equal(jump(print, 4).printRequest, undefined)
   assert.equal(say(print, 'reset').printRequest, undefined)
-  for (const text of ['do not print Oyster', 'cancel print', 'stop printing', 'no printout']) {
+  for (const text of ['do not print Oyster', 'cancel print', 'stop printing', 'no printout', 'skip print', 'avoid print', 'disable print']) {
     assert.equal(say(before, text).printRequest, undefined)
   }
   const other = say(before, 'Print Tayne')
@@ -123,6 +123,43 @@ test('print jobs are issued only for a fresh print request, never by rewinding o
   const another = say(other, 'Print Celery Man')
   assert.equal(another.active, 'celery')
   assert.notEqual(another.printRequest, other.printRequest)
+})
+
+test('the print cue opens one dialog and a stray spoken confirmation cannot start another', () => {
+  const before = jump(boot(), 3)
+  for (const request of [say(before, 'Print'), say(before, 'Print Oyster smiling'), run(before, '', [{kind:'print'}])]) {
+    assert.equal(request.step, 4)
+    assert.equal(request.overlay, 'printer')
+    assert.equal(request.printRequest, request.serial)
+    assert.equal(say(request, 'Print.'), request)
+    assert.equal(say(request, 'Print, please!'), request)
+    const resume = say(request, 'Computer?')
+    assert.equal(resume.step, 5)
+    assert.equal(resume.overlay, undefined)
+    assert.equal(resume.printRequest, undefined)
+  }
+  const skip = say(before, 'Skip print')
+  assert.equal(skip.step, 4)
+  assert.equal(skip.printRequest, undefined)
+  assert.equal(say(skip, 'Print').printRequest, skip.serial + 1)
+})
+
+test('Continue scene plays the archive dialogue one line at a time without changing dancer playback commands', () => {
+  const before = jump(boot(), 10)
+  const first = say(before, 'Continue scene')
+  assert.equal(first.step, 11)
+  assert.equal(first.overlay, 'repeat')
+  const second = say(first, 'Please continue the scene.')
+  assert.equal(second.step, 12)
+  assert.equal(second.overlay, 'warning')
+  const confirmed = say(second, 'Yes')
+  assert.equal(confirmed.overlay, 'missing')
+  assert.deepEqual(visible(confirmed), [])
+  assert.equal(say(say(confirmed, 'Oh!'), 'I’m okay.').overlay, 'phone')
+  const playback = say(say(before, 'Pause Tayne'), 'Continue Tayne')
+  assert.equal(playback.step, 10)
+  assert.equal(playback.actors.tayne.paused, false)
+  assert.equal(say(jump(boot(), 3), 'Continue scene').printRequest, undefined)
 })
 
 test('Nude Tayne shows the missing footage error after confirmation or directly in free play', () => {

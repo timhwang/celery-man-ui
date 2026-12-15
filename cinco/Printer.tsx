@@ -9,24 +9,32 @@ import tayne from './prints/tayne.jpg'
 
 const pictures = { celery, oyster, tayne }
 
-export function Printer({ name, request, close }: {name: Dancer; request?: number; close: () => void}) {
+export function Printer({ name, request, close, onReturn }: {
+  name: Dancer; request?: number; close: () => void; onReturn: (id: number) => void
+}) {
   const [preview, setPreview] = useState(false)
   const [status, setStatus] = useState('')
   const job = useRef<number | undefined>(undefined)
   const photo = useRef<HTMLImageElement>(null)
 
   function print() {
-    if (!photo.current?.naturalWidth) {
-      setStatus('Photo unavailable. Reopen Print to retry.')
-      return
+    try {
+      if (!photo.current?.naturalWidth) {
+        setStatus('Photo unavailable. Reopen Print to retry.')
+        return
+      }
+      setStatus('No dialog? Choose Print photo… to try again.')
+      window.print()
+    } catch {
+      setStatus('Printing is unavailable. Open CINCO in a full browser to print.')
+    } finally {
+      // This only releases the next line. The browser doesn't report Print vs Cancel.
+      if (request !== undefined) onReturn(request)
     }
-    setStatus('If no dialog appeared, open CINCO in a browser that supports printing.')
-    try { window.print() }
-    catch { setStatus('Printing is unavailable. Open CINCO in a full browser to print.') }
   }
 
   useEffect(() => {
-    function ready() { setStatus('Photo ready. If the dialog didn’t appear, try a full browser.') }
+    function ready() { setStatus('Photo ready. Choose Done or continue the scene.') }
     window.addEventListener('afterprint', ready)
     return () => window.removeEventListener('afterprint', ready)
   }, [])
@@ -34,7 +42,7 @@ export function Printer({ name, request, close }: {name: Dancer; request?: numbe
   useEffect(() => {
     // Rewinding, replaying an audio cue or restoring a scene never sends a job.
     if (request === undefined || job.current === request || !photo.current) return
-    setStatus('Preparing print dialog…')
+    setStatus('Opening the print dialog…')
     let cancelled = false
     let timer: number
     const delay = new Promise<void>(resolve => { timer = window.setTimeout(resolve, name === 'oyster' ? 1750 : 850) })
@@ -42,9 +50,13 @@ export function Printer({ name, request, close }: {name: Dancer; request?: numbe
       if (cancelled || job.current === request) return
       job.current = request
       print()
-    }, () => { if (!cancelled) setStatus('Could not load the photo.') })
+    }, () => {
+      if (cancelled || job.current === request) return
+      setStatus('Could not load the photo.')
+      onReturn(request)
+    })
     return () => { cancelled = true; window.clearTimeout(timer) }
-  }, [request, name])
+  }, [request, name, onReturn])
 
   return <Window title="CINCO Print Manager" active onClose={close} icon="document" className="notice printer">
     {preview ? <div className="print-proof"><div className="print-frame" data-subject={name}>
