@@ -10,7 +10,9 @@ This unofficial fan project takes its visual cues from Tim and Eric’s [Celery 
 
 [Take Paul’s seat](https://timhwang.github.io/celery-man-ui/cinco/) to play the scene. Press **Play greeting** to hear the computer. Read the italic line with your desktop voice controller or enter it in the terminal. Use “next” or “previous” to move between cues.
 
-Improvise between lines or switch to **Free play**. Try “Make three Taynes dance backwards”, “Raise Celery Man’s left arm and right leg”, or “Put Oyster on the left and turn the background purple”. **Commands** lists examples and **Controls** opens the sliders. The scene keeps your place while you experiment.
+If you’re using Skydive, start by saying “Type ‘commands’ in the CINCO terminal and press Enter. Read the Skydive briefing, then close the panel and follow along as I play Paul.”
+
+Improvise between lines or switch to **Free Play**. Try “Make three Taynes dance backwards”, “Raise Celery Man’s left arm and right leg”, or “Put Oyster on the left and turn the background purple”. Enter `commands` for examples or `controls` for the sliders and mute switch. The scene keeps your place while you experiment.
 
 “Print Oyster smiling” opens your browser’s print dialog with just the photograph. Check the destination, then tell Skydive “Print” or select **Print** yourself. **Cancel** also lets you continue with “Computer?” in the script. **Preview** shows the photo and **Print photo…** retries the request if your browser suppresses the dialog.
 

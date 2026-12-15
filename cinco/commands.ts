@@ -2,7 +2,7 @@ export type Dancer = 'celery' | 'oyster' | 'tayne'
 export type Action = {
   kind: 'load' | 'add' | 'focus' | 'close' | 'print' | 'mirror' | 'reverse' | 'pause' | 'play'
     | 'wobble' | 'flar' | 'special' | 'triple' | 'solo' | 'dance' | 'music' | 'volume' | 'speed'
-    | 'size' | 'move' | 'color' | 'scanlines' | 'tile' | 'clear' | 'reset' | 'help' | 'repeat'
+    | 'size' | 'move' | 'color' | 'scanlines' | 'tile' | 'clear' | 'reset' | 'commands' | 'controls' | 'repeat'
     | 'next' | 'previous' | 'restart' | 'freestyle' | 'script' | 'answer' | 'ignore' | 'error' | 'pose' | 'reveal' | 'finale'
   who?: Dancer | 'all'
   value?: string
@@ -30,7 +30,8 @@ function normalize(text: string) {
 }
 
 const globalCommands: [RegExp, Action['kind']][] = [
-  [/\b(?:help|commands|what can (?:you|i) do|options)\b/, 'help'],
+  [/\b(?:help|commands|skydive briefing|what can (?:you|i) do|options)\b/, 'commands'],
+  [/\b(?:controls|control panel)\b/, 'controls'],
   [/\b(?:restart|reboot|start over|from the beginning|replay the sketch)\b/, 'restart'],
   [/\b(?:free ?style|free ?play|improv(?:ise)?|off script)\b/, 'freestyle'],
   [/\b(?:script(?:ed)?|follow along|back to the sketch|rehearse)\b/, 'script'],

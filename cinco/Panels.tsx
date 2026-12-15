@@ -13,7 +13,8 @@ const examples = [
 ]
 
 type Operate = (action: Action) => void
-function Controls({ scene, act }: {scene: Scene; act: Operate}) {
+type ControlProps = {scene: Scene; act: Operate; audio: {sound: boolean; toggleSound: () => void}}
+function Controls({ scene, act, audio }: ControlProps) {
   const id = scene.active, a = scene.actors[id]
   return <>
     <Fieldset legend="Sequence">
@@ -46,6 +47,7 @@ function Controls({ scene, act }: {scene: Scene; act: Operate}) {
         </Select>
         <Checkbox label="Scanlines" checked={scene.lines} onChange={() => act({kind:'scanlines'})}/>
         <Checkbox label="Music" checked={scene.music} onChange={() => act({kind:'music'})}/>
+        <Checkbox label="Mute sound" checked={!audio.sound} onChange={audio.toggleSound}/>
       </div>
       <label className="setting">Volume <Slider aria-label="Music volume" min={0} max={100} value={Math.round(scene.volume*100)}
         onChange={e => act({kind:'volume',amount:e.target.valueAsNumber/100})}/><b>{Math.round(scene.volume*100)}%</b></label>
@@ -53,13 +55,18 @@ function Controls({ scene, act }: {scene: Scene; act: Operate}) {
   </>
 }
 
-export function Panels({ panel, close, send, scene, act }: {
-  panel: Panel; close: () => void; send: (line: string) => void; scene: Scene; act: Operate
+export function Panels({ panel, close, send, scene, act, audio }: ControlProps & {
+  panel: Panel; close: () => void; send: (line: string) => void
 }) {
   return <Dialog title={panels[panel]} open onClose={close} className="panel">
-    {panel === 'controls' ? <Controls scene={scene} act={act}/> :
+    {panel === 'controls' ? <Controls scene={scene} act={act} audio={audio}/> :
       <>
-        <p>Say, type or select a command. Try combining two with “and”. You can improvise between lines without losing your place. Print opens your system print dialog.</p>
+        <Fieldset legend="Skydive briefing" className="briefing">
+          <p>I’m playing Paul. When I read an italic line, type it into the CINCO terminal and press Enter.</p>
+          <p>The Oyster printout opens a real print dialog. Wait for me to say <strong>“Print”</strong> separately before confirming.</p>
+          <p>The Tayne exchange is scripted dialogue. <strong>Continue scene</strong> advances one line at a time. It ends with a missing footage error. No image is generated.</p>
+        </Fieldset>
+        <p>Say, type or select a command. Combine two with “and” or improvise between lines without losing your place.</p>
         {examples.map(([group,...phrases]) => <Fieldset key={group} legend={group}>
           <div className="switches">
             {phrases.map(text => <Button key={text} onClick={() => {close(); send(text)}}>{text}</Button>)}

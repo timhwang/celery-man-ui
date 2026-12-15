@@ -11,7 +11,7 @@ export type Actor = {
 export type Scene = {
   step: number; free: boolean; active: Dancer; actors: Record<Dancer, Actor>
   overlay?: Overlay; color: string; volume: number; music: boolean; lines: boolean
-  message: string; cue?: Cue; user: string; serial: number; help: boolean; printRequest?: number
+  message: string; cue?: Cue; user: string; serial: number; panel?: 'commands' | 'controls'; printRequest?: number
 }
 export const dancers: Dancer[] = ['celery','oyster','tayne']
 export const titles = { celery: 'Celery Man', oyster: 'Oyster', tayne: 'Tayne' }
@@ -22,7 +22,7 @@ const fresh = (): Actor => ({
 export function boot(): Scene {
   return {
     active:'celery', step:0, free:false, actors:{celery:fresh(),oyster:fresh(),tayne:fresh()},
-    overlay:'intro', color:'cyan', music:true, volume:0.35, lines:true, user:'', serial:0, help:false,
+    overlay:'intro', color:'cyan', music:true, volume:0.35, lines:true, user:'', serial:0,
     message:'Good morning, Paul. What will your first sequence of the day be?', cue:'hello',
   }
 }
@@ -96,7 +96,7 @@ function replayTo(s: Scene, step: number) {
 }
 function nextScene(prev: Scene, user: string): Scene {
   return { ...prev, actors:{celery:{...prev.actors.celery},oyster:{...prev.actors.oyster},tayne:{...prev.actors.tayne}},
-    user, serial:prev.serial+1, message:'', cue:undefined, help:false, printRequest:undefined }
+    user, serial:prev.serial+1, message:'', cue:undefined, printRequest:undefined }
 }
 
 function puppet(value = '', raised = true): Partial<Pose> {
@@ -125,7 +125,6 @@ function improvise(s: Scene, a: Action) {
     case 'scanlines': s.lines=a.enabled ?? !s.lines;s.message='Scanlines '+(s.lines?'on.':'off.');return
     case 'music': s.music=a.enabled ?? !s.music; if(s.music && !s.volume)s.volume=.35;s.message='Music '+(s.music?'on.':'off.');return
     case 'volume': s.volume=a.amount ?? .35;s.music=s.volume>0;s.message='Volume '+Math.round(s.volume*100)+'%.';return
-    case 'help': s.help=true;s.message='CINCO command reference.';return
     case 'ignore': case 'answer': s.overlay=undefined;s.message=a.kind==='answer'?'Line one connected.':'Call on hold.';return
     case 'reveal': missingTayne(s);s.overlay='missing';s.cue='reveal';s.message='Okay.';return
     case 'error': s.overlay='crash';s.message='ERROR. BETA TAYNE. IMPROPER CODING.';return
@@ -177,6 +176,9 @@ function improvise(s: Scene, a: Action) {
 }
 
 export function run(prev: Scene, text: string, actions: Action[] = []): Scene {
+  // Inspecting a panel should leave the current reply, audio and script untouched.
+  const first = actions[0]?.kind
+  if (actions.length === 1 && (first === 'commands' || first === 'controls')) return {...prev, panel:first}
   // A spoken confirmation intended for the system dialog can land back in the terminal.
   if (prev.overlay === 'printer' && prev.printRequest !== undefined && /^(?:please )?print(?: please)?$/.test(normalize(text))) return prev
   const s = nextScene(prev,text)
@@ -186,11 +188,12 @@ export function run(prev: Scene, text: string, actions: Action[] = []): Scene {
     return s
   }
   if (!actions.length) {
-    s.message='Not computing. Try the line again or open Commands.'
+    s.message='Not computing. Try the line again or type “help”.'
     return s
   }
   for (const action of actions) {
     switch (action.kind) {
+      case 'commands': case 'controls': s.panel=action.kind;break
       case 'finale': return replayTo(s,script.length)
       case 'restart': return replayTo(s,0)
       case 'reset': return replayTo(s,s.step)

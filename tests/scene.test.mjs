@@ -67,6 +67,21 @@ test('an improvised detour keeps the next scripted line and the previous scene i
   assert.equal(say(back, 'start over').step, 0)
 })
 
+test('discoverable terminal panels preserve the greeting, script position and current cue', () => {
+  for (const s of [boot(), jump(boot(), 3), jump(boot(), 11), say(boot(), 'Free Play')]) {
+    for (const line of ['commands', 'Help', 'Open the Skydive briefing']) {
+      assert.deepEqual(say(s, line), {...s, panel:'commands'})
+    }
+    for (const line of ['controls', 'Computer, open the control panel please']) {
+      assert.deepEqual(say(s, line), {...s, panel:'controls'})
+    }
+  }
+  const controls = say(say(boot(), 'Load Oyster and open controls'), 'Make Oyster bigger')
+  assert.equal(controls.panel, 'controls')
+  assert.equal(controls.actors.oyster.size, 1.5)
+  assert.equal(say(controls, 'Restart').panel, undefined)
+})
+
 test('free play combines independent motion, poses, and desktop controls', () => {
   let s = say(boot(), 'freestyle')
   s = say(s, 'Make three Taynes dance backwards')

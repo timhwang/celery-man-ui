@@ -12,9 +12,8 @@ button { cursor:pointer }
 }
 .menu strong { font:30px/.9 "Jersey 10",sans-serif; letter-spacing:1px }
 .menu a { padding-left:3px; margin-right:9px }
-.menu .sound { margin-left:auto }
 .menu :is(a,button):is(:hover,[aria-pressed=true]) { color:white; background:var(--cm-accent) }
-.menu time { font-weight:400; padding:0 3px 0 8px; white-space:nowrap }
+.menu time { margin-left:auto; font-weight:400; padding:0 3px 0 8px; white-space:nowrap }
 .desk { position:relative; display:grid; grid-template-columns:116px minmax(0,1fr); padding:16px 5% 19px 4px }
 .desk nav { display:flex; flex-direction:column; gap:clamp(4px,2.4vh,30px); align-items:center; padding-top:4px }
 .desk nav .cm-shortcut { font-weight:bold; text-shadow:1px 1px #14213c,0 1px 3px #061b3a; font-size:14px }
@@ -94,7 +93,6 @@ button { cursor:pointer }
 .track i { display:block; background:#76f0d8; height:100%; transition:width .4s }
 .count { font:20px/1 var(--cm-mono); color:#85ffe6; letter-spacing:1.25px; margin-bottom:7px }
 .cue em { font:italic 300 clamp(24px,2.35vw,40px)/1.18 Georgia,'Times New Roman',serif; color:#f6f4ed }
-.stage-note { margin-top:7px; font:15px/1.35 system-ui,sans-serif; color:#c1cbe3 }
 .cue .perform {
   margin-left:auto; padding:0 15px; height:41px; white-space:nowrap; border:1px solid #84edd9;
   background:#84edd9; color:#0a1735; font-size:15px; font-weight:bold;
@@ -103,6 +101,8 @@ button { cursor:pointer }
 .panel { width:min(510px,94vw) }
 .panel .cm-body { padding:8px 12px; font-size:15px; line-height:1.4 }
 .panel p { margin:5px 0 13px }
+.panel .briefing p { margin:0 }
+.panel .briefing p + p { margin-top:7px }
 .panel-end { display:flex; margin-top:12px; justify-content:flex-end }
 .panel .cm-fieldset { margin:10px 0; padding:7px 10px }
 .switches { display:flex; align-items:center; flex-wrap:wrap; gap:6px; margin:5px 0 }
@@ -159,7 +159,6 @@ button { cursor:pointer }
   .notice { width:min(96%,350px) }
 }
 @media (max-width:530px) {
-  .menu .wide { display:none }
   .notice-actions .cm-btn { padding-inline:9px }
 }
 @media (max-width:425px) {
