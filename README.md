@@ -18,7 +18,7 @@ Improvise between lines or switch to **Free Play**. Try “Make three Taynes dan
 
 “Print Oyster smiling” opens your browser’s print dialog with just the photograph. Check the destination, then tell Skydive “Print” or select **Print** yourself. **Cancel** also lets you continue with “Computer?” in the script. **Preview** shows the photo and **Print photo…** retries the request if your browser suppresses the dialog.
 
-The Tayne archive scene is scripted dialogue. It ends with **ARCHIVAL FOOTAGE MISSING**. If voice control stalls, select **Continue scene** or enter “Continue scene” in the terminal for each line, then confirm with **Yes**.
+The Tayne archive scene shows **ARCHIVAL FOOTAGE MISSING**. If voice control stalls, enter `continue scene` in the terminal to advance one line. After “Oh, [bleep]!” the computer asks “Paul?” Say “I’m okay” to continue.
 
 ## Install
 

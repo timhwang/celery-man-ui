@@ -1,7 +1,7 @@
 import type { Action, Dancer } from './commands'
 import type { Pose } from '../src/kinematics'
 
-export type Cue = 'hello'|'loaded'|'engaged'|'oyster'|'print'|'yes'|'beta'|'tayne'|'hat'|'flar'|'repeat'|'warning'|'reveal'|'call'
+export type Cue = 'hello'|'loaded'|'engaged'|'oyster'|'print'|'yes'|'beta'|'tayne'|'hat'|'flar'|'repeat'|'warning'|'reveal'|'paul'|'call'
 type Overlay = 'printer'|'beta'|'warning'|'repeat'|'missing'|'finale'|'phone'|'crash'|'invite'|'intro'
 export type Actor = {
   visible: boolean; paused: boolean; reverse: boolean; mirrored: boolean
@@ -64,7 +64,7 @@ export const script: Line[] = [
   { line:'Is there any way to generate a nude Tayne?', matches:/nude|nud[e]? ?t|new (?:tayne|tain|tane|tame)|generate.*(?:tain|tayne|tane|tame)|naked/, response:'Not computing. Please repeat.', cue:'repeat',overlay:'repeat' },
   { line:'Nude. Tayne.',matches:/nude|nud[e]? ?t|new (?:tayne|tain|tane|tame)|naked/, response:'This is not suitable for work. Are you sure?', cue:'warning',overlay:'warning' },
   { line:'Mm-hmm.',matches:/^(?:m+ ?h*m+|uh ?huh|hm+|yes|yep|sure|ok|okay|yeah|i am|go ahead|confirm|affirmative)/, response:'Okay.',cue:'reveal',overlay:'missing',act:missingTayne },
-  { line:'Oh, [bleep]!',matches:/^(?:oh|ah|whoa|wow|bleep|beep|shit|sh|shoot|oops)/,response:'Paul?',overlay:'keep' },
+  { line:'Oh, [bleep]!',matches:/^(?:oh|ah|whoa|wow|bleep|beep|shit|sh|shoot|oops)/,response:'Paul?',cue:'paul',overlay:'keep' },
   { line:'I’m okay.',matches:/i m (?:ok|fine|alright|all right)|i am (?:ok|fine)|^ok|im ok/, response:'Excuse me, Paul. Your wife is on the phone. It’s an emergency.',cue:'call',overlay:'phone' },
   { line:'I’ll get it later.',matches:/later|ignore|decline|hold (?:it|my calls)|i ll get it/, response:'Call on hold.' },
   { line:'We have important work to do.',matches:/important work|work to do|back to work/,response:'',overlay:'finale',

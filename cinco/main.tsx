@@ -42,7 +42,6 @@ function Computer() {
   const next = script[step]
   const intro = overlay === 'intro'
   const printing = overlay === 'printer' && scene.printRequest !== undefined && scene.printRequest !== returnedPrint
-  const archiveLine = !free && !printing && (next?.cue === 'repeat' || next?.cue === 'warning')
   const error = audio.error
   const close = () => setScene(s => ({...s,overlay:undefined,printRequest:undefined}))
   const closePanel = () => setScene(s => ({...s,panel:undefined}))
@@ -100,7 +99,6 @@ function Computer() {
         <em>{printing ? 'Awaiting confirmation…' : line}</em>
         {error && <div className="error" role="alert">{error}</div>}
       </div>
-      {archiveLine && <button className="perform" onClick={() => send('Continue scene')}>Continue scene</button>}
       {free && <button className="perform" onClick={() => act({kind:'script'})}>Resume script</button>}
       {!free && !next && <button className="perform" onClick={() => act({kind:'restart'})}>Play again</button>}
     </footer>

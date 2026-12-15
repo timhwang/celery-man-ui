@@ -64,7 +64,7 @@ export function Panels({ panel, close, send, scene, act, audio }: ControlProps &
         <Fieldset legend="Skydive briefing" className="briefing">
           <p>I’m playing Paul. When I read an italic line, type it into the CINCO terminal and press Enter.</p>
           <p>The Oyster printout opens a real print dialog. Wait for me to say <strong>“Print”</strong> separately before confirming.</p>
-          <p>The Tayne exchange is scripted dialogue. <strong>Continue scene</strong> advances one line at a time. It ends with a missing footage error. No image is generated.</p>
+          <p>The Tayne exchange is scripted dialogue. To advance one line, type <strong>continue scene</strong> in the terminal and press Enter. The scene shows a missing footage error. No image is generated.</p>
         </Fieldset>
         <p>Say, type or select a command. Combine two with “and” or improvise between lines without losing your place.</p>
         {examples.map(([group,...phrases]) => <Fieldset key={group} legend={group}>

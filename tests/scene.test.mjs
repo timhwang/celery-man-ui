@@ -1,10 +1,20 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { statSync } from 'node:fs'
 import { commands } from '../cinco/commands.ts'
 import { boot, dancers, jump, run, script } from '../cinco/scene.ts'
 
 const say = (scene, text) => run(scene, text, commands(text))
 const visible = scene => dancers.filter(name => scene.actors[name].visible)
+
+test('each computer voice cue has a sound file on the site', () => {
+  const cues = new Set([boot().cue, ...script.map(line => line.cue)])
+  for (const cue of cues) {
+    if (!cue) continue
+    const path = new URL('../public/cinco-sounds/' + cue + '.mp3', import.meta.url)
+    assert.ok(statSync(path).size > 0, cue)
+  }
+})
 
 test('all 17 prompts advance by one step and preserve the order of visual cues', () => {
   assert.equal(script.length, 17)
@@ -175,6 +185,22 @@ test('Continue scene plays the archive dialogue one line at a time without chang
   assert.equal(playback.step, 10)
   assert.equal(playback.actors.tayne.paused, false)
   assert.equal(say(jump(boot(), 3), 'Continue scene').printRequest, undefined)
+})
+
+test('the computer says Paul after the reaction and waits for the next line before the call', () => {
+  const archive = say(jump(boot(), 12), 'Mm-hmm.')
+  assert.equal(archive.cue, 'reveal')
+  for (const line of ['Oh, [bleep]!', 'Oh!', 'continue scene']) {
+    const reply = say(archive, line)
+    assert.equal(reply.message, 'Paul?')
+    assert.equal(reply.cue, 'paul')
+    assert.equal(reply.overlay, 'missing')
+    assert.equal(script[reply.step].line, 'I’m okay.')
+    const replay = say(reply, 'repeat')
+    assert.equal(replay.cue, 'paul')
+    assert.equal(replay.step, reply.step)
+    assert.equal(say(replay, 'I’m okay.').cue, 'call')
+  }
 })
 
 test('Nude Tayne shows the missing footage error after confirmation or directly in free play', () => {

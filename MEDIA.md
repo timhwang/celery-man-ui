@@ -33,6 +33,6 @@ Oyster’s music loop trims the silent tail and crossfades the join.
 
 ## CINCO reenactment
 
-The [CINCO demo](https://timhwang.github.io/celery-man-ui/cinco/) uses 14 short audio cues, a brief printer shot and the Oyster printout from the supplied recording. The Celery Man and Tayne printouts are frames from their close-up clips. These scene assets are served only by the site.
+The [CINCO demo](https://timhwang.github.io/celery-man-ui/cinco/) uses 15 short audio cues, a brief printer shot and the Oyster printout from the supplied recording. The “Paul?” reply uses the name from the computer’s opening greeting. The Celery Man and Tayne printouts are frames from their close-up clips. These scene assets are served only by the site.
 
 The package embeds the sprite sheets, clips, and music as data URLs. The live demo serves the same assets from its own site. This unofficial project is independent of the show, cast, and network.
