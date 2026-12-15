@@ -233,5 +233,3 @@ button { cursor:pointer }
   .cinco-copy { --width:56%; height:min(85cqh,110cqw) }
   .copy-title b:last-child { display:none }
 }
-.camera[data-mosaic] { background:radial-gradient(ellipse at 50% 64%,#ffd6ee,#ee72ba 68%,#cd4796) }
-.pixel-tayne { width:min(100cqw,100cqh); height:auto; image-rendering:pixelated }

@@ -6,7 +6,6 @@ import {
 import { useBeats } from '../src/RiggedFigure'
 import { starterRoutine } from '../src/choreography'
 import { dancers, titles, type Actor, type Scene } from './scene'
-import { PixelTayne } from './PixelTayne'
 import { Printer } from './Printer'
 import type { Dancer } from './commands'
 
@@ -32,7 +31,6 @@ function Puppet({ name, actor }: {name: Dancer; actor: Actor}) {
   const beat = useBeats(!actor.paused, routine.bpm * actor.speed * (actor.reverse ? -1 : 1), 0)
   const pose = { ...samplePlayback(routine, beat), ...actor.pose }
   if (actor.wobble) pose.head = 29 * Math.sin(beat * Math.PI * 1.6)
-  if (actor.mosaic) return <PixelTayne pose={pose} mirrored={actor.mirrored}/>
   return <RiggedFigure name={name} pose={pose} style={{height:'100%',scale: actor.mirrored ? '-1 1' : undefined}}/>
 }
 
@@ -44,14 +42,14 @@ export function Dancers({ scene, send }: {scene: Scene; send: (text: string) => 
       const a = scene.actors[id]
       const move = a.special ? '4d3d3d3' : a.wobble ? 'Hat wobble' : a.copies === 3 ? '× 3' : ''
       return <Window key={id} active={id === scene.active} icon={icons[id]}
-        className="monitor" title={a.mosaic ? 'Nude Tayne' : titles[id] + (move ? ' • ' + move : '')}
+        className="monitor" title={titles[id] + (move ? ' • ' + move : '')}
         onClose={() => send('Close ' + titles[id])}>
-        <div className="camera" data-name={id} data-lines={scene.lines} data-mosaic={a.mosaic}>
-          {visible.length === 1 && a.copies === 1 && !a.mosaic && <Portrait name={id} actor={a}/>}
+        <div className="camera" data-name={id} data-lines={scene.lines}>
+          {visible.length === 1 && a.copies === 1 && <Portrait name={id} actor={a}/>}
           <div className="floor" data-copies={a.copies}
             style={{transform:'translate('+a.x * 23+'%, '+a.y * 15+'%) scale('+a.size+')'}}>
             {Array.from({length:a.copies}, (_, i) => <div className="performer" key={i}>
-              {a.mosaic || a.wobble || a.pose ? <Puppet name={id} actor={a}/> :
+              {a.wobble || a.pose ? <Puppet name={id} actor={a}/> :
                 <DanceFigure name={id} move={a.special ? '4d3d3d3' : 'default'}
                   speed={a.speed} paused={a.paused} mirrored={a.mirrored} reverse={a.reverse}
                   style={{height:'100cqh', width:'auto', maxHeight:'var(--fit)'}}/>}
@@ -78,13 +76,18 @@ export function Notice({ scene, close, send }: {scene: Scene; close: () => void;
   if (kind === 'printer') return <Printer name={scene.active} request={scene.printRequest} close={close}/>
   const title = {
     phone:'Incoming call', invite:'New sequence', warning:'Warning',
-    beta:'Sequence found', repeat:'Voice recognition', crash:'System error',
+    beta:'Sequence found', repeat:'Voice recognition', crash:'System error', missing:'Nude Tayne',
+  }[kind]
+  const message = {
+    phone:'Line 1 • Your wife', invite:'Tayne is ready to entertain you.', beta:'Beta sequence • Tayne',
+    crash:'ERROR. BETA TAYNE. IMPROPER CODING.', missing:'ARCHIVAL FOOTAGE MISSING',
+    warning:scene.message, repeat:scene.message,
   }[kind]
   return <Window title={title} active onClose={close} className={'notice ' + kind}
     icon={kind === 'beta' || kind === 'invite' ? 'hat' : 'warning'}>
     <div className="notice-text"><PixelIcon name={(kind === 'beta' || kind === 'invite') ? 'hat' : kind === 'phone' ? 'computer' : 'warning'} size={48}/>
-        <span>{kind === 'phone' ? 'Line 1 • Your wife' : kind === 'invite' ? 'Tayne is ready to entertain you.' :
-          kind === 'beta' ? 'Beta sequence • Tayne' : kind === 'crash' ? 'ERROR. BETA TAYNE. IMPROPER CODING.' : scene.message}</span></div>
+      <span role={kind === 'missing' ? 'alert' : undefined}>{message}</span>
+    </div>
     <div className="notice-actions">
       {kind === 'phone' && <><Button onClick={() => send('Answer the phone')}>Answer</Button><Button primary onClick={() => send('I’ll get it later.')}>Hold</Button></>}
       {kind === 'warning' && <Button primary onClick={() => send('Mm-hmm.')}>Yes</Button>}
