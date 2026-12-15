@@ -1,0 +1,15 @@
+# Portraits
+
+These static portraits were created with the built-in OpenAI image generation tool for this fan demo. They are illustrations of the roles, not footage or promotional stills. The npm package excludes the demo assets. The code license applies to the code only.
+
+## celery-man.jpg
+
+A single static publicity photograph for a retro comedy computer demo. Landscape 3:2. Early 2010 clean-shaven Paul Rudd, short carefully slicked back dark hair with a wave on top, wearing a shiny, metallic charcoal silver lamé suit jacket, white collared dress shirt and a skinny silver necktie. He strikes an absurdly serious, slightly quizzical glamour pose, one shoulder higher than the other, body angled right, face looking up and off slightly to the viewer's left with his chin a little raised. Recognizable handsome actor, natural unretouched skin. Medium close up from mid chest upwards, entire top of hair visible with small headroom, centered, with his face large. Saturated HOT PINK airbrushed studio background with soft mottled patches of darker fuchsia and lighter pink blooms, behind him. Direct frontal lighting with pronounced glossy bright reflections on shoulders. Slightly soft texture of cheap 1990s video production for a CD-ROM. Edge-to-edge photograph. No monitor, no graphics, no words, no interface, no hands, no border.
+
+## oyster.jpg
+
+A single static studio portrait for a retro comedy computer demo. Landscape 3:2. Early 2010 clean-shaven Paul Rudd, short dark hair. He is wearing a red knit beanie with small black flame accents at the top, a bright red hoodie open over a black T-shirt, black punk choker with silver studs, one eyebrow quizzically raised, striking an absurdly serious rocker pose looking toward the viewer's left. The background is a buttery lemon yellow to pale mint green airbrushed cloudy gradient. Recognizable handsome actor, natural skin. Medium close up from mid chest upwards, whole hat and hair in frame, centered, with his face large. Direct frontal lighting, bright highlights. Slightly soft texture of cheap 1990s video production for a CD-ROM. Edge-to-edge photograph. No monitor, no graphics, no text, no interface, no hands, no border.
+
+## tayne.jpg
+
+A single static studio portrait for a retro comedy computer demo. Landscape 3:2. Early 2010 clean-shaven Paul Rudd, short dark hair. He is wearing a black fedora tilted forward and glossy black wraparound sunglasses and a jet black satin dress shirt with an absolutely ostentatious baroque GOLD scrolling paisley print and an open collar. Chin down, head angled to the viewer's right, looking seriously and mysteriously toward us over his glasses. Vibrant lilac to purple airbrushed mottled gradient background. Recognizable handsome actor, natural skin. Medium close up from mid chest upwards, whole hat and hair in frame, centered, with his face large. Direct frontal lighting, bright highlights. Slightly soft texture of cheap 1990s video production for a CD-ROM. Edge-to-edge photograph. No monitor, no graphics, no text, no interface, no hands, no border.
