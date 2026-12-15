@@ -99,7 +99,6 @@ function Hero() {
     <p>A React component library</p>
     <div className="actions">
       <a className="cm-btn" data-primary href="#window">Browse components <span aria-hidden>→</span></a>
-      <a className="cm-btn" href="./cinco/"><PixelIcon name="film" size={20}/>Reenact the sketch</a>
       <a className="cm-btn" href="#installation"><PixelIcon name="disk" size={20}/>Install</a>
     </div>
   </section>

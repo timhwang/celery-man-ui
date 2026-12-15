@@ -8,6 +8,8 @@ This unofficial fan project takes its visual cues from Tim and Eric’s [Celery 
 
 ## CINCO
 
+[Build a voice-controlled CINCO desktop](https://timhwang.github.io/celery-man-ui/#cinco-skydive) with the interactive Skydive guide and its downloadable React example.
+
 [Take Paul’s seat](https://timhwang.github.io/celery-man-ui/cinco/) to play the scene. Press **Play greeting** to hear the computer. Read the italic line with your desktop voice controller or enter it in the terminal. Use “next” or “previous” to move between cues.
 
 If you’re using Skydive, start by saying “Type ‘commands’ in the CINCO terminal and press Enter. Read the Skydive briefing, then close the panel and follow along as I play Paul.”

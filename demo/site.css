@@ -158,6 +158,10 @@ footer span { margin-right: auto; font-weight: 700 }
 .article h2 { font-size: 21px; margin: 28px 0 12px }
 .article a { color: var(--cm-accent); font-weight: bold }
 .article p { margin: 10px 0 18px; max-width: 65ch }
+.voice-steps { padding-left: 1.35em; max-width: 65ch }
+.voice-steps li + li { margin-top: 10px }
+.studio-source summary { cursor: pointer; font-weight: bold; color: var(--cm-accent) }
+.studio-source pre { max-height: 60vh; overflow: auto }
 .example { display: grid; place-items: center; min-height: 150px; border: 1px solid; background: var(--cm-surface); padding: 26px 14px; grid-template-columns: minmax(0,1fr) }
 .example > div { width: min(440px,100%); text-align: center }
 .example :is(.cm-window,.cm-terminal,.cm-sequences,.cm-fieldset) { text-align: left }

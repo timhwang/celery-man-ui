@@ -2,6 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import { Button, DanceSequencer, Dialog, FigureStage, Input, PixelIcon, Window, iconNames, type IconName } from '../src'
 import * as examples from './examples'
 import source from './examples.tsx?raw'
+import VoiceStudio from './VoiceStudio'
+import studioUI from './VoiceStudio.tsx?raw'
+import studioState from './studio.ts?raw'
 
 export const repo = 'https://github.com/timhwang/celery-man-ui'
 const install = 'npm install ' + repo + '/releases/download/v0.5.0/celery-man-ui-0.5.0.tgz'
@@ -21,7 +24,8 @@ export function DanceSpeed() {
 }`
 const guides = {
   Installation: 'Add CeleryUI to a React 18 or 19 project.',
-  Theming: 'Use a built-in palette or choose your own desktop colors.'
+  Theming: 'Use a built-in palette or choose your own desktop colors.',
+  'CINCO + Skydive': 'Build an open-world, voice-controlled CINCO desktop in React. Let players direct a cast, combine commands and improvise between lines of a script.',
 }
 const components = {
   Window: 'Frame a panel with a title bar. Set collapsible to enable the arrow and double-click shortcut. Pass onClose to show Close.',
@@ -56,7 +60,7 @@ const blocks = {
 const descriptions: Record<string, string> = {...guides, ...components, ...blocks}
 export const sections = {Docs: Object.keys(guides), Components: Object.keys(components), Blocks: Object.keys(blocks)}
 export const pages = Object.keys(descriptions)
-export const link = (page: string) => '#' + page.toLowerCase()
+export const link = (page: string) => '#' + page.toLowerCase().replaceAll(' + ', '-')
 export const findPage = () => pages.find(name => link(name) === location.hash.toLowerCase()) ?? 'Overview'
 const isStudio = (name: string) => name === 'DanceSequencer' || name === 'FigureStage'
 export const category = (name: string) => isStudio(name) ? 'Studio' : Object.entries(sections).find(([,list]) => list.includes(name))?.[0] ?? 'Overview'
@@ -99,7 +103,99 @@ export function snippet(page: string) {
   return state + 'import { ' + imports.join(', ') + " } from 'celery-man-ui'\nimport 'celery-man-ui/styles.css'\n\n" + body
 }
 
+// Keep the downloadable component and the live preview on the same implementation.
+const studioFile = studioUI
+  .replace("from '../src'", "from 'celery-man-ui'\nimport 'celery-man-ui/styles.css'")
+  .replace(/^import .* from '\.\/studio'$/m, () => '\n' + studioState.trim())
+
+const cueExample = `const cues = [
+  {line: 'Freeze, Oyster!', action: 'Pause Oyster'},
+  {line: 'Take it away, Tayne.', action: 'Faster Tayne'},
+]
+const [step, setStep] = useState(0)
+const cue = cues[step]
+const words = (s: string) => s.toLowerCase().replace(/[.,!?]/g, '').trim()
+
+function send(input: string) {
+  if (cue && words(input) === words(cue.line)) {
+    dispatch(cue.action)
+    setStep(i => i + 1)
+  } else {
+    if (words(input) === 'reset') setStep(0)
+    dispatch(input)
+  }
+}`
+
+function VoiceGuide() {
+  return <>
+    <p><a href="https://help.openai.com/en/articles/20001745-using-skydive-on-your-mac">Skydive</a> can see the
+      screen and operate the keyboard and mouse. Give it the same named controls a person would use.
+      This example runs locally in React with no API key or browser microphone access.</p>
+
+    <h2>Try the dance studio</h2>
+    <p>Click the black terminal, type <strong>Pause Oyster and reverse Tayne</strong> and press Enter.
+      Then enter <strong>Faster</strong>. Tayne now runs backward at 1.5×, Oyster stays paused and Celery Man keeps dancing.</p>
+    <VoiceStudio/>
+    <p>Select a dancer by name or click their button. Try <code>Play Oyster</code>, <code>Slower</code> or <code>Reverse</code>.
+      The last dancer you named stays selected. <strong>Reset</strong> restores all three.</p>
+
+    <h2>Direct the scene by voice</h2>
+    <p>On a Mac, follow the <a href="https://help.openai.com/en/articles/20001745-using-skydive-on-your-mac">Skydive setup guide</a>.
+      Keep the terminal in view, start Skydive and give it this instruction once per session.</p>
+    <Code label="Voice prompt" text={'In the CINCO terminal, type my dance commands and press Enter after each one. Use pause, play, reverse, faster, slower or select, followed by a dancer’s name if I give one. Join multiple actions with “and”. Wait for my next command.'}/>
+    <p>Say “Reverse Celery Man and pause Tayne.” Check both readouts. If nothing changes,
+      ask Skydive to click the black terminal and enter the same words. Try typing them yourself to check how the app interprets them.</p>
+
+    <h2>Build your own desktop</h2>
+    <p><a href="#installation">Install CeleryUI</a>, save <a download="VoiceStudio.tsx"
+      href={'data:text/plain;charset=utf-8,' + encodeURIComponent(studioFile)}>VoiceStudio.tsx</a> next to your app
+      and render <code>&lt;VoiceStudio /&gt;</code>. The file includes the command parser, state and UI used above.</p>
+    <Code label="App.tsx" text={"import VoiceStudio from './VoiceStudio'\n\nexport default function App() {\n  return <VoiceStudio />\n}"}/>
+    <details className="studio-source">
+      <summary>View and copy the complete example</summary>
+      <Code label="VoiceStudio.tsx" text={studioFile}/>
+    </details>
+    <h2>Give each command a visible effect</h2>
+    <ol className="voice-steps">
+      <li><strong>Share one input path.</strong> A <a href="#desktop">Desktop</a> holds two <a href="#window">Window</a> components.
+        The <a href="#terminal">Terminal</a> calls <code>send</code> on Enter. A <a href="#button">Button</a> calls
+        the same function with a short phrase such as <code>Reverse</code>.</li>
+      <li><strong>Remember the target.</strong> React passes the text and current state to <code>updateStudio</code>.
+        It splits the request at “and” and applies each action to a draft. A name changes <code>active</code>.
+        An unknown action or name discards the entire draft and returns a hint.</li>
+      <li><strong>Render the result.</strong> Each <a href="#dancefigure">DanceFigure</a> receives
+        its own <code>paused</code>, <code>speed</code> and <code>reverse</code> props.
+        A <a href="#statusbar">StatusBar</a> shows the result so the player and Skydive can check what changed.</li>
+    </ol>
+
+    <h2>Teach the studio a new move</h2>
+    <p>Add <code>mirrored?: boolean</code> to the <code>Playback</code> type, then add this case to the switch in <code>updateStudio</code>.</p>
+    <Code label="Inside updateStudio" text={"case 'mirror':\n  actor.mirrored = !actor.mirrored\n  break"}/>
+    <p>The example already spreads the actor’s playback settings onto <code>DanceFigure</code>.
+      Add “mirror” to your voice prompt and try “Mirror Tayne and pause Oyster” in your app. Say “Mirror Tayne” again to flip him back.</p>
+
+    <h2>Keep a script open to improvisation</h2>
+    <p>Give the script its own position. In <code>VoiceStudio</code>, import <code>useState</code> from React,
+      rename <code>[studio, send]</code> to <code>[studio, dispatch]</code> and add this below the reducer call.</p>
+    <Code label="Inside VoiceStudio" text={cueExample}/>
+    <p>Place <code>{'{cue && <em>{cue.line}</em>}'}</code> above the terminal and ask Skydive to enter italic lines verbatim.
+      Say “Freeze, Oyster!” and then improvise with “Reverse Celery Man.” The second line stays on screen
+      until you say “Take it away, Tayne.” You can keep playing after the last line.</p>
+
+    <h2>Explore the full CINCO desktop</h2>
+    <p>In the <a href="./cinco/">full CINCO demo</a>, the next line and the desktop have separate state.
+      After loading Celery Man, try “Make Celery Man bigger.” The dancer grows, and the 4d3d3d3 cue stays put.
+      To expand your own desktop, pair a command like “Open the phone” with a <a href="#dialog">Dialog</a>
+      or give Celery Man a <a href="#routineplayer">RoutinePlayer</a> for custom moves.</p>
+    <p>Enter <code>commands</code> in that demo for the Skydive briefing or <code>controls</code> for the sliders.
+      Keep real actions explicit. The Oyster printout opens the system dialog and waits for a separate confirmation.</p>
+    <p>Explore the demo’s <a href={repo + '/blob/main/cinco/commands.ts'}>command parser</a>, <a href={repo + '/blob/main/cinco/scene.ts'}>scene logic</a> and <a href={repo + '/blob/main/cinco/main.tsx'}>React desktop</a>.
+      These files belong to the example app. CeleryUI supplies the components.</p>
+  </>
+}
+
 function Guide({page}: {page: string}) {
+  if (page === 'CINCO + Skydive') return <VoiceGuide/>
   if (page === 'Installation') return <>
     <h2>Install the package</h2>
     <p>Run this command in your app. It installs the prebuilt <a href={repo + '/releases/tag/v0.5.0'}>GitHub release</a> with TypeScript declarations. React and React DOM are peer dependencies.</p>
@@ -107,7 +203,8 @@ function Guide({page}: {page: string}) {
     <h2>Open your first window</h2>
     <p>Import the stylesheet once. Add this example to your app and render <code>&lt;WindowExample /&gt;</code>. In a React Server Components project, put interactive examples in a client component.</p>
     <Code text={snippet('Window')}/>
-    <a href="#window">Try Window →</a>
+    <p><a href="#window">Try Window →</a></p>
+    <a href="#cinco-skydive">Build a voice-controlled CINCO desktop →</a>
   </>
   if (page === 'Theming') return <>
     <h2>Desktop palettes</h2>
