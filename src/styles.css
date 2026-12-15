@@ -349,3 +349,95 @@
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
+
+/* CINCO Figure Studio */
+.cm-studio { container-type: inline-size; text-align: left }
+.cm-studio > .cm-body { padding: 7px 5px 5px }
+.cm-studio-tools, .cm-studio-tools > div, .cm-studio-actions, .cm-studio-cast {
+  display: flex; align-items: center; gap: 6px;
+}
+.cm-studio-tools, .cm-studio-actions { flex-wrap: wrap; justify-content: space-between }
+.cm-studio .cm-btn, .cm-studio .cm-select {
+  padding: 5px 10px; height: 32px; min-height: 32px; font-size: 14px; gap: 6px;
+}
+.cm-studio .cm-select { padding-right: 4px; min-width: 0 }
+.cm-studio-tools .cm-btn[aria-pressed=true] { box-shadow: var(--cm-down); background: white }
+.cm-stage {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  aspect-ratio: 2;
+  margin: 7px 0;
+  box-shadow: 0 0 0 1px var(--cm-ink), 1px 1px 0 1px white;
+  background: linear-gradient(#008aac,#41c8dc 65%,#a1f6fb 76%,#0689aa 76%,#004774);
+}
+.cm-stage[data-backdrop=cinco]::before {
+  content: ''; position: absolute; inset: 76% -60% -20%;
+  transform-origin: center top; transform: perspective(15cqw) rotateX(54deg);
+  background-image: linear-gradient(to right,#c8ffffa6 1px,transparent 1px),
+    linear-gradient(to bottom,#c8ffffbd 1px,transparent 1px);
+  background-size: 4.5% 15%; background-position: center top;
+}
+.cm-stage :where(.cm-dance-figure) { pointer-events: none }
+.cm-stage:is([data-backdrop=cinco],[data-backdrop=pink])::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(transparent 0 2px,#003d610d 2px 3px);
+}
+.cm-stage[data-backdrop=pink] { background: radial-gradient(ellipse at 52% 65%, #ffc9eb, #e356ae 78%, #b93491) }
+.cm-stage[data-backdrop=paper] { background: white }
+.cm-stage[data-backdrop=clear] { background: conic-gradient(#ccc 25%,white 25% 50%,#ccc 50% 75%,white 75%) 0 / 22px 22px }
+.cm-actor {
+  appearance: none; position: absolute; margin: 0; padding: 0; background: none; color: var(--cm-ink);
+  border: 0; border-radius: 0; cursor: grab; user-select: none; touch-action: none;
+  line-height: 0; -webkit-tap-highlight-color: transparent;
+}
+.cm-actor:active { cursor: grabbing }
+.cm-actor[aria-pressed=true]::before {
+  content: ''; position: absolute; inset: 0; border: 1px dashed #161b36;
+  box-shadow: inset 0 0 0 1px #fffe, 0 0 0 1px #fff9; pointer-events: none;
+}
+.cm-actor[aria-pressed=true]::after, .cm-actor [data-resize]::after {
+  content: ''; position: absolute; width: 10px; height: 10px; background: white;
+  border: 1px solid #121222; box-sizing: border-box;
+}
+.cm-actor[aria-pressed=true]::after { top: -4px; left: -4px; pointer-events: none }
+.cm-actor [data-resize] {
+  position: absolute; right: -14px; bottom: -14px; width: 30px; height: 30px;
+  cursor: nwse-resize; display: grid; place-items: center;
+}
+.cm-actor [data-resize]::after { width: 13px; height: 13px; box-shadow: inset 0 0 0 2px white; background: var(--cm-accent) }
+.cm-studio-cast .cm-btn { flex: 1; height: 36px; font-weight: bold }
+.cm-studio-controls {
+  display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); font-size: 14px;
+  gap: 12px 22px; padding: 12px 5px 9px;
+}
+.cm-studio-controls label { display: grid; gap: 4px }
+.cm-studio-controls label span { display: flex; justify-content: space-between; align-items: baseline }
+.cm-studio-controls b { color: var(--cm-accent); font-variant-numeric: tabular-nums; font-size: 13px }
+.cm-studio-actions { gap: 8px 14px; padding-top: 8px; border-top: 1px solid var(--cm-mid) }
+.cm-studio-actions > .cm-btn:first-child { min-width: 75px }
+.cm-studio-actions .cm-choice { font-size: 14px; gap: 5px }
+.cm-studio [role=alert] { margin-top: 6px; font-size: 14px }
+@container (max-width: 530px) {
+  .cm-studio-controls { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px 18px }
+  .cm-studio-actions { gap: 8px; justify-content: space-around }
+  .cm-studio-actions > .cm-btn { order: 1; flex-basis: calc(50% - 5px) }
+  .cm-studio-actions .cm-choice { justify-content: center; flex: 1 1 27% }
+  .cm-studio-tools > div { width: 100% }
+  .cm-studio-tools .cm-select { flex: 1 }
+  .cm-studio-tools .cm-btn { min-width: 95px }
+  .cm-studio-tools > div:last-child { flex-direction: row-reverse }
+  .cm-studio-cast .cm-btn { font-size: 13px; padding-inline: 3px; gap: 3px }
+}
+@container (max-width: 350px) {
+  .cm-studio-cast svg { display: none }
+  .cm-studio-cast .cm-btn { font-size: 12px }
+  .cm-studio-cast .cm-btn:nth-child(2) { flex: 1.4 }
+  .cm-studio-actions .cm-choice, .cm-studio-controls, .cm-studio-controls b { font-size: 12px }
+}
+.cm-preview .cm-body { padding: 8px }
+.cm-preview img {
+  width: 100%; display: block; background: conic-gradient(#ccc 25%,white 25% 50%,#ccc 50% 75%,white 75%) 0 / 22px 22px;
+  border: 1px solid var(--cm-ink);
+}
+.cm-preview .cm-body > div { margin-top: 8px; display: flex; align-items: center; justify-content: space-between; gap: 4px; flex-wrap: wrap }

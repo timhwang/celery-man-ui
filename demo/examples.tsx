@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Button, Checkbox, Desktop, Dialog, Fieldset, IdentityScan, Input, MediaFrame, PixelIcon, Progress, Radio, Select, SequenceList, SequencePlayer, Shortcut, Slider, StatusBar, Terminal, Window } from '../src'
+import { Button, Checkbox, DanceFigure, Desktop, Dialog, Fieldset, FigureStage, IdentityScan, Input, MediaFrame, PixelIcon, Progress, Radio, Select, SequenceList, SequencePlayer, Shortcut, Slider, StatusBar, Terminal, Window } from '../src'
 
 export function WindowExample() {
   const [open, setOpen] = useState(true)
@@ -131,6 +131,21 @@ export function IdentityScanExample() {
 
 export function PixelIconExample() {
   return <PixelIcon name="celery" size={60} title="Celery" />
+}
+
+export function FigureStageExample() {
+  return <FigureStage />
+}
+
+export function DanceFigureExample() {
+  const [speed, setSpeed] = useState(1)
+  return <>
+    <DanceFigure name="tayne" speed={speed} style={{ width: 220 }}/>
+    <label style={{ display: 'block' }}>Speed {speed}×
+      <Slider min={0} max={2} step={0.05} value={speed}
+        onChange={event => setSpeed(event.target.valueAsNumber)}/>
+    </label>
+  </>
 }
 
 export function SequencePlayerExample() {

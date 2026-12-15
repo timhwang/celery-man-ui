@@ -188,8 +188,6 @@ pre { margin: 0; padding: 19px; font-size: 14px; white-space: pre-wrap; overflow
   .monitor .cm-sequence-screen { aspect-ratio: auto; min-height: 270px }
 }
 @media(max-width:900px) {
-  .tools .search { width: auto; border: none; box-shadow: none; background: transparent }
-  .tools .search span,.tools kbd { display: none }
   .showcase { grid-template-columns: minmax(0,1.45fr) minmax(0,1fr); grid-template-areas: "main right" "left left" }
   .left-stack { grid-template-columns: 1fr 1fr; grid-template-rows: auto; grid-area: left }
   .monitor { grid-area: main }
@@ -204,7 +202,7 @@ pre { margin: 0; padding: 19px; font-size: 14px; white-space: pre-wrap; overflow
   .menu nav { display: none }
   .menu nav[data-open=true] { display: grid; left: 10px; right: auto; min-width: 190px }
   .docs { display: flex; flex-direction: column-reverse; margin-top: 20px }
-  .docs > .cm-window { width: 100% }
+  .docs > * { width: 100% }
   .sidebar { position: static }
   .sidebar nav { columns: 2; max-height: none }
   .hero p { max-width: 85vw; margin-top: 17px }
@@ -259,4 +257,14 @@ pre { margin: 0; padding: 19px; font-size: 14px; white-space: pre-wrap; overflow
 @media (min-width: 901px) and (max-width: 1050px) {
   .list-window .cm-sequences span { gap: 5px; padding-inline: 4px }
   .cm-bar-text { padding-inline: 6px }
+}
+.docs-content { min-width: 0 }
+.studio-docs { width: min(1000px,92vw); margin-top: 22px }
+.studio-docs .article { margin-top: 22px }
+@media (max-height: 760px) and (min-width: 781px) {
+  .studio-docs { margin-top: 12px; width: min(957px,94vw) }
+}
+@media (max-width: 1020px) {
+  .tools .search { width: auto; border: none; box-shadow: none; background: transparent }
+  .tools .search span,.tools kbd { display: none }
 }

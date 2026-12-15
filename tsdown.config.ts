@@ -7,5 +7,5 @@ export default defineConfig({
   clean: true,
   copy: ['src/styles.css'],
   // Consumers can use the player without a public directory or file loader.
-  loader: { '.mp4': 'dataurl', '.mp3': 'dataurl' },
+  loader: { '.webp': 'dataurl', '.mp4': 'dataurl', '.mp3': 'dataurl' },
 })

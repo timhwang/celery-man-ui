@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
-import { Button, Dialog, Input, PixelIcon, Window, iconNames, type IconName } from '../src'
+import { Button, Dialog, FigureStage, Input, PixelIcon, Window, iconNames, type IconName } from '../src'
 import * as examples from './examples'
 import source from './examples.tsx?raw'
 
 export const repo = 'https://github.com/timhwang/celery-man-ui'
-const install = 'npm install ' + repo + '/releases/download/v0.2.0/celery-man-ui-0.2.0.tgz'
+const install = 'npm install ' + repo + '/releases/download/v0.3.0/celery-man-ui-0.3.0.tgz'
 const controlledExample = `import { useState } from 'react'
 import { SequencePlayer, Slider } from 'celery-man-ui'
 import 'celery-man-ui/styles.css'
@@ -30,6 +30,8 @@ const components = {
   Dialog: 'Use open and onClose to control a native modal dialog. Press Escape or click the backdrop to dismiss it.',
   Shortcut: 'Pair a pixel icon with a button label. Pass an icon name and use onClick to open a window.',
   Terminal: 'Supply lines of plain text. Add onCommand to display a prompt and receive input when the user presses Enter. Try typing your name.',
+  FigureStage: 'Drag a dancer or use the arrow keys to move them. Pull the blue corner to resize. Move the Pose slider to hold a frame, then press Play to pick up the dance.',
+  DanceFigure: 'Place a transparent, looping dancer anywhere in your layout. Choose celery, oyster or tayne. Try the slider to change Tayne’s speed.',
   SequencePlayer: 'Choose Celery Man, Oyster or Tayne with the arrow buttons. Set the speed and loop length independently for each dancer. Click Music or move the volume slider to hear the selected track.',
   SequenceList: 'Pass items with unique values, a label and optional icon and note. Use the arrow keys to change the selection.',
   MediaFrame: 'Frame an image, SVG or video. Toggle the scanlines overlay without intercepting clicks on the content.',
@@ -54,8 +56,8 @@ export const sections = {Docs: Object.keys(guides), Components: Object.keys(comp
 export const pages = Object.keys(descriptions)
 export const link = (page: string) => '#' + page.toLowerCase()
 export const findPage = () => pages.find(name => link(name) === location.hash.toLowerCase()) ?? 'Overview'
-export const category = (name: string) => Object.entries(sections).find(([,list]) => list.includes(name))?.[0] ?? 'Overview'
-export const routes = {Overview: '#overview', Components: '#window', Blocks: '#computer', Docs: '#installation'}
+export const category = (name: string) => name === 'FigureStage' ? 'Studio' : Object.entries(sections).find(([,list]) => list.includes(name))?.[0] ?? 'Overview'
+export const routes = {Overview: '#overview', Studio: '#figurestage', Components: '#window', Blocks: '#computer', Docs: '#installation'}
 
 function Code({text, label = 'TSX'}: {text: string; label?: string}) {
   const [copied, setCopied] = useState('Copy')
@@ -94,7 +96,7 @@ export function snippet(page: string) {
 function Guide({page}: {page: string}) {
   if (page === 'Installation') return <>
     <h2>Install the package</h2>
-    <p>Run this command in your app. It installs the prebuilt <a href={repo + '/releases/tag/v0.2.0'}>GitHub release</a> with TypeScript declarations. React and React DOM are peer dependencies.</p>
+    <p>Run this command in your app. It installs the prebuilt <a href={repo + '/releases/tag/v0.3.0'}>GitHub release</a> with TypeScript declarations. React and React DOM are peer dependencies.</p>
     <Code label="Shell" text={install}/>
     <h2>Open your first window</h2>
     <p>Import the stylesheet once. Add this example to your app and render <code>&lt;WindowExample /&gt;</code>. In a React Server Components project, put interactive examples in a client component.</p>
@@ -115,15 +117,15 @@ function Guide({page}: {page: string}) {
     <p>This unofficial fan project takes its cues from <a href="https://www.youtube.com/watch?v=a8K6QUPmv8Q">Tim and Eric’s Celery Man sketch</a> and the live component showcase in <a href="https://www.ff.bio/ui/evangelion">Evangelion UI</a>.</p>
     <p>Try <code>tayne</code>, <code>oyster</code> or <code>4d3d3d3</code> in Paul’s terminal. Type <code>help</code> for the full command list. Click the speaker for music. Pause stops both the dance and its soundtrack.</p>
     <h2>Credits</h2>
-    <p>Code by <a href={repo}>Tim Hwang</a>, released under the MIT license. The player includes the dance clips and music from <a href="https://github.com/skluck/celery-man">skluck’s Celery Man</a>, based on <a href="https://celeryman.alexmeub.com/">Alex Meub’s CINCO desktop</a>. The recordings belong to their respective owners. See the <a href={repo + '/blob/main/MEDIA.md'}>media credits</a>. This project has no affiliation with the show or its cast.</p>
+    <p>Code by <a href={repo}>Tim Hwang</a>, released under the MIT license. The studio uses transparent figures extracted directly from the sketch. The player includes the dance clips and music from <a href="https://github.com/skluck/celery-man">skluck’s Celery Man</a>, based on <a href="https://celeryman.alexmeub.com/">Alex Meub’s CINCO desktop</a>. The recordings belong to their respective owners. See the <a href={repo + '/blob/main/MEDIA.md'}>media credits</a>. This project has no affiliation with the show or its cast.</p>
     <p>Demo fonts include <a href="./Jersey10-LICENSE.txt">Jersey 10</a> and <a href="./VT323-LICENSE.txt">VT323</a>.</p>
   </>
 }
 
-export function Docs({page}: {page: string}) {
+export function Docs({page, sound, setSound}: {page: string; sound: boolean; setSound: (enabled: boolean) => void}) {
   const Example = examples[(page + 'Example') as keyof typeof examples]
   const index = pages.indexOf(page)
-  return <main className="docs">
+  return <main className={page === 'FigureStage' ? 'docs studio-docs' : 'docs'}>
     <Window title="Library" icon="folder" className="sidebar">
       <nav aria-label="Library">{Object.entries(sections).map(([section, list]) =>
         <div key={section}>
@@ -131,34 +133,48 @@ export function Docs({page}: {page: string}) {
           {list.map(name => <a href={link(name)} aria-current={name === page ? 'page' : undefined} key={name}>{name}</a>)}
         </div>)}</nav>
     </Window>
-    <Window title={category(page) + ' / ' + page} icon="document" active className="article">
-      <article>
-        <h1>{page}</h1>
-        <p>{descriptions[page]}</p>
-        {Example ? <>
-          <h2>Preview</h2>
-          <div className="example"><div><Example /></div></div>
-          {page === 'PixelIcon' && <div className="icons">{iconNames.map(name =>
-            <div key={name}><PixelIcon name={name}/>{name}</div>)}</div>}
-          <h2>Usage</h2>
-          <Code text={snippet(page)}/>
-          {page === 'SequencePlayer' && <>
-            <h2>Playback controls</h2>
-            <p><strong>Speed</strong> changes the video from 0.25× to 2× while keeping the music at its original tempo. <strong>Loop length</strong> repeats the first 25–100% of each camera angle. <strong>Volume</strong> adjusts the music from 0 to 100%.</p>
-            <p>The six video clips and three music loops are included in the package. Music starts muted. With reduced motion enabled, the player waits for you to press Play.</p>
-            <h2>Use your own sliders</h2>
-            <p>Set <code>showSliders={'{false}'}</code> to hide the built-in controls. Pass a value and its change handler to control any setting from your app.</p>
-            <Code text={controlledExample}/>
-            <p><a href={repo + '#sequenceplayer'}>All props and media overrides ↗</a></p>
-          </>}
-          <a href="#installation">Installation guide</a>
-        </> : <Guide page={page}/>}
-        <div className="page-turn">
-          {index > 0 && <a href={link(pages[index-1])}>← {pages[index-1]}</a>}
-          {index+1 < pages.length && <a href={link(pages[index+1])}>{pages[index+1]} →</a>}
-        </div>
-      </article>
-    </Window>
+    <div className="docs-content">
+      {page === 'FigureStage' && <FigureStage music={sound} onMusicChange={setSound}/>}
+      <Window title={category(page) + ' / ' + page} icon="document" active className="article">
+        <article>
+          <h1>{page}</h1>
+          <p>{descriptions[page]}</p>
+          {Example ? <>
+            {page !== 'FigureStage' && <>
+              <h2>Preview</h2>
+              <div className="example"><div><Example /></div></div>
+            </>}
+            {page === 'PixelIcon' && <div className="icons">{iconNames.map(name =>
+              <div key={name}><PixelIcon name={name}/>{name}</div>)}</div>}
+            <h2>Usage</h2>
+            <Code text={snippet(page)}/>
+            {page === 'FigureStage' && <>
+              <p><strong>Solo</strong> isolates the selected dancer. <strong>Save PNG</strong> exports the visible figures on a transparent background. Choose a track and press <strong>Music</strong> to play its loop.</p>
+              <p>Each figure uses recorded poses cut from the sketch. To build your own controls or add one dancer to a page, try <a href="#dancefigure">DanceFigure</a>.</p>
+            </>}
+            {page === 'DanceFigure' && <>
+              <p>Set <code>mirrored</code> to flip the figure or <code>reverse</code> to run the dance backward. Set <code>frame</code> to a zero-based index to hold one pose. Remove it to resume playback from there.</p>
+              <p>All three sprite sheets come with the package. <a href="#figurestage">Arrange them in the studio →</a></p>
+            </>}
+            {page === 'SequencePlayer' && <>
+              <p>Want to move the dancers? <a href="#figurestage">Open the figure studio →</a></p>
+              <h2>Playback controls</h2>
+              <p><strong>Speed</strong> changes the video from 0.25× to 2× while keeping the music at its original tempo. <strong>Loop length</strong> repeats the first 25–100% of each camera angle. <strong>Volume</strong> adjusts the music from 0 to 100%.</p>
+              <p>The six video clips and three music loops are included in the package. Music starts muted. With reduced motion enabled, the player waits for you to press Play.</p>
+              <h2>Use your own sliders</h2>
+              <p>Set <code>showSliders={'{false}'}</code> to hide the built-in controls. Pass a value and its change handler to control any setting from your app.</p>
+              <Code text={controlledExample}/>
+              <p><a href={repo + '#sequenceplayer'}>All props and media overrides ↗</a></p>
+            </>}
+            <a href="#installation">Installation guide</a>
+          </> : <Guide page={page}/>}
+          <div className="page-turn">
+            {index > 0 && <a href={link(pages[index-1])}>← {pages[index-1]}</a>}
+            {index+1 < pages.length && <a href={link(pages[index+1])}>{pages[index+1]} →</a>}
+          </div>
+        </article>
+      </Window>
+    </div>
   </main>
 }
 
@@ -178,7 +194,7 @@ export function Search({close}: {close: () => void}) {
 
 export const groups: {icon: IconName; title: string; names: string[]}[] = [
   {icon: 'computer', title: 'Desktop', names: ['Desktop','Window','Dialog','Shortcut']},
-  {icon: 'film', title: 'Media', names: ['SequencePlayer','SequenceList','MediaFrame','IdentityScan','PixelIcon']},
+  {icon: 'film', title: 'Media', names: ['FigureStage','DanceFigure','SequencePlayer','SequenceList','MediaFrame','IdentityScan','PixelIcon']},
   {icon: 'palette', title: 'Controls', names: ['Button','Input','Checkbox','Radio','Select','Slider','Fieldset']},
   {icon: 'terminal', title: 'Feedback', names: ['Terminal','StatusBar','Progress']}
 ]
